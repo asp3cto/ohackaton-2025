@@ -14,7 +14,7 @@ YELLOW = \033[1;33m
 RED = \033[0;31m
 NC = \033[0m # No Color
 
-.PHONY: help build up down restart logs shell psql adminer clean reset test
+.PHONY: help build up down restart logs shell psql adminer clean reset test playbook-system
 
 # Показать справку
 help:
@@ -30,6 +30,7 @@ help:
 	@echo "  $(YELLOW)clean$(NC)     - Удалить контейнеры и volumes"
 	@echo "  $(YELLOW)reset$(NC)     - Полный сброс (clean + up)"
 	@echo "  $(YELLOW)test$(NC)      - Запустить тестовые запросы"
+	@echo "  $(YELLOW)playbook-system$(NC) - Подготовить хост для развертывания"
 
 # Собрать контейнеры
 build:
@@ -97,3 +98,8 @@ info:
 	@echo ""	
 	@echo "$(YELLOW)Строка подключения:$(NC)"
 	@echo "postgresql://$(DB_USER):$(DB_PASSWORD)@localhost:$(DB_PORT)/$(DB_NAME)"
+
+# Выполнить Ansible playbook
+playbook-system:
+	@echo "$(GREEN)Выполнение Ansible playbook...$(NC)"
+	ansible-playbook -i inventory.yml playbook-system.yml
