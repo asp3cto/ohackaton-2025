@@ -56,22 +56,22 @@
         group: "{{ app_group }}"
         mode: '0644'
 
-    - name: Generate random PostgreSQL password
-      set_fact:
-        postgres_password: "{{ lookup('password', '/tmp/postgres_password length=16 chars=ascii_letters,digits') }}"
-
-    - name: Generate .env file
-      template:
-        src: env.j2
-        dest: "{{ env_file }}"
-        owner: "{{ app_user }}"
-        group: "{{ app_group }}"
-        mode: '0600'
-      vars:
-        postgres_db: hotel_recommendations
-        postgres_user: postgres
-        postgres_port: 5432
-        adminer_port: 8080
+#    - name: Generate random PostgreSQL password
+#      set_fact:
+#        postgres_password: "{{ lookup('password', '/tmp/postgres_password length=16 chars=ascii_letters,digits') }}"
+#
+#    - name: Generate .env file
+#      template:
+#        src: env.j2
+#        dest: "{{ env_file }}"
+#        owner: "{{ app_user }}"
+#        group: "{{ app_group }}"
+#        mode: '0600'
+#      vars:
+#        postgres_db: hotel_recommendations
+#        postgres_user: postgres
+#        postgres_port: 5432
+#        adminer_port: 8080
 
 #    - name: Ensure containers are running
 #      community.docker.docker_compose_v2:
