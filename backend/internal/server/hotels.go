@@ -186,3 +186,25 @@ func (s *Server) DeleteHotel(c echo.Context) error {
 
 	return c.NoContent(http.StatusOK)
 }
+
+func (s *Server) HotelImage(c echo.Context) error {
+	idParam := c.Param("id")
+	if idParam == "" {
+		return echo.ErrBadRequest
+	}
+
+	id, err := strconv.ParseInt(idParam, 10, 64)
+	if err != nil {
+		return echo.ErrBadRequest
+	}
+
+	r, err := s.img.ByHotelID(c.Request().Context(), id)
+	if err != nil {
+		c.Logger().Error("fetching image", slog.Any("error", err))
+		return echo.ErrInternalServerError
+	}
+
+	defer r.Close()
+
+	return c.Stream(http.StatusOK, "image/jpeg", r)
+}
