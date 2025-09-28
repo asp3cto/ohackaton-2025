@@ -73,9 +73,9 @@
         postgres_port: 5432
         adminer_port: 8080
 
-    - name: Ensure containers are running
-      community.docker.docker_compose_v2:
-        project_src: "{{ compose_dir }}"
-        pull: missing
-      environment:
-        COMPOSE_PROJECT_NAME: hotel_recommendations
+#    - name: Ensure containers are running
+#      community.docker.docker_compose_v2:
+#        project_src: "{{ compose_dir }}"
+#        pull: missing
+#      environment:
+#        COMPOSE_PROJECT_NAME: hotel_recommendations
