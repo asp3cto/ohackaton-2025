@@ -193,13 +193,17 @@ func (s *Server) HotelImage(c echo.Context) error {
 		return echo.ErrBadRequest
 	}
 
-	id, err := strconv.ParseInt(idParam, 10, 64)
+	id, err := strconv.Atoi(idParam)
 	if err != nil {
 		return echo.ErrBadRequest
 	}
 
 	r, err := s.img.ByHotelID(c.Request().Context(), id)
 	if err != nil {
+		if errors.Is(err, images.ErrImageNotFound) {
+			return echo.ErrNotFound
+		}
+
 		c.Logger().Error("fetching image", slog.Any("error", err))
 		return echo.ErrInternalServerError
 	}
@@ -207,4 +211,78 @@ func (s *Server) HotelImage(c echo.Context) error {
 	defer r.Close()
 
 	return c.Stream(http.StatusOK, "image/jpeg", r)
+}
+
+func (s *Server) CreateHotel(c echo.Context) error {
+	var req types.HotelCreateRequest
+	if err := c.Bind(&req); err != nil {
+		return echo.ErrBadRequest
+	}
+
+	if req.Name == "" || req.Description == "" || req.Location == "" || req.PricePerNight <= 0 {
+		return echo.ErrBadRequest
+	}
+
+	id, err := s.db.CreateHotel(c.Request().Context(), sqlc.CreateHotelParams{
+		Name:        req.Name,
+		Description: req.Description,
+		Location:    req.Location,
+		DailyPrice:  req.PricePerNight,
+	})
+	if err != nil {
+		c.Logger().Error("inserting hotel to db", slog.Any("error", err))
+		return echo.ErrInternalServerError
+	}
+
+	return c.JSON(http.StatusCreated, types.HotelCreateResponse{ID: id})
+}
+
+func (s *Server) UploadHotelImage(c echo.Context) error {
+	idParam := c.Param("id")
+	if idParam == "" {
+		return echo.ErrBadRequest
+	}
+
+	id, err := strconv.Atoi(idParam)
+	if err != nil {
+		return echo.ErrBadRequest
+	}
+
+	file, err := c.FormFile("image")
+	if err != nil {
+		return echo.ErrBadRequest
+	}
+
+	src, err := file.Open()
+	if err != nil {
+		return echo.ErrInternalServerError
+	}
+	defer src.Close()
+
+	if err := s.img.Upload(c.Request().Context(), id, src); err != nil {
+		c.Logger().Error("uploading image", slog.Any("error", err))
+		return echo.ErrInternalServerError
+	}
+
+	return c.NoContent(http.StatusCreated)
+}
+
+func (s *Server) DeleteHotel(c echo.Context) error {
+	idParam := c.Param("id")
+	if idParam == "" {
+		return echo.ErrBadRequest
+	}
+
+	id, err := strconv.Atoi(idParam)
+	if err != nil {
+		return echo.ErrBadRequest
+	}
+
+	err = s.db.DeleteHotel(c.Request().Context(), id)
+	if err != nil {
+		c.Logger().Error("deleting hotel from db", slog.Any("error", err))
+		return echo.ErrInternalServerError
+	}
+
+	return c.NoContent(http.StatusOK)
 }
