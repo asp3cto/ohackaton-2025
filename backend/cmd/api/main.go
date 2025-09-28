@@ -16,6 +16,7 @@ import (
 	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/config"
 	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/database"
 	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/images"
+	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/recomms"
 	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/server"
 )
 
@@ -73,7 +74,9 @@ func main() {
 		}
 	}()
 
-	l.Info("server started", slog.String("addr", cfg.Addr))
+	sh := recomms.NewScheduler(cfg.RecommsInterval, l, db)
+
+	go sh.Run(ctx)
 
 	<-ctx.Done()
 
