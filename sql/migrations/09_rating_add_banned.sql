@@ -1,0 +1,7 @@
+-- +goose Up
+ALTER TABLE ratings
+ADD COLUMN banned BOOLEAN NOT NULL DEFAULT FALSE;
+
+-- +goose Down
+ALTER TABLE ratings
+DROP COLUMN IF EXISTS banned;

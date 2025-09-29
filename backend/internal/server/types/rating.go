@@ -1,0 +1,29 @@
+package types
+
+import "time"
+
+type RatingResponse struct {
+	ID         int            `json:"id"`
+	HotelID    int            `json:"hotel_id"`
+	Rating     float64        `json:"rating"`
+	ReviewText string         `json:"review_text"`
+	CreatedAt  time.Time      `json:"created_at"`
+	User       RatingUserInfo `json:"user"`
+}
+
+type RatingUserInfo struct {
+	ID        int    `json:"id"`
+	Username  string `json:"username"`
+	IsFriend  bool   `json:"is_friend"`
+	AvatarUrl string `json:"avatar_url"`
+}
+
+type CreateRatingRequest struct {
+	HotelID    int     `json:"hotel_id"`
+	Rating     float64 `json:"rating"`
+	ReviewText string  `json:"review_text"`
+}
+
+type CreateRatingResponse struct {
+	ID int `json:"id"`
+}

@@ -9,14 +9,18 @@ import (
 )
 
 type Querier interface {
+	BanRating(ctx context.Context, ratingID int) error
 	CalculateUserRecommendations(ctx context.Context, arg CalculateUserRecommendationsParams) error
 	CreateHotel(ctx context.Context, arg CreateHotelParams) (int, error)
+	CreateRating(ctx context.Context, arg CreateRatingParams) (int, error)
 	DeleteHotel(ctx context.Context, hotelID int) error
 	GetAllUsers(ctx context.Context) ([]User, error)
+	GetRatingsForHotel(ctx context.Context, arg GetRatingsForHotelParams) ([]GetRatingsForHotelRow, error)
 	GetUserRecommendations(ctx context.Context, arg GetUserRecommendationsParams) ([]GetUserRecommendationsRow, error)
 	GetUserRecommendationsByRating(ctx context.Context, arg GetUserRecommendationsByRatingParams) ([]GetUserRecommendationsByRatingRow, error)
 	HotelByID(ctx context.Context, arg HotelByIDParams) (HotelByIDRow, error)
 	Hotels(ctx context.Context, userID int) ([]HotelsRow, error)
+	RatingExists(ctx context.Context, arg RatingExistsParams) (bool, error)
 }
 
 var _ Querier = (*Queries)(nil)

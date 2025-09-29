@@ -48,6 +48,12 @@ func (s *Server) Setup() {
 	hotels.POST("", s.CreateHotel)
 	hotels.POST("/:id/img", s.UploadHotelImage)
 	hotels.DELETE("/:id", s.DeleteHotel)
+
+	ratings := api.Group("/ratings")
+	ratings.GET("", s.HotelRatings)
+	ratings.POST("/:id/ban", s.BanRating)
+	ratings.POST("", s.CreateRating)
+
 }
 
 func (s *Server) Start(address string) error {

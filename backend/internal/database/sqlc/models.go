@@ -27,13 +27,14 @@ type Hotel struct {
 }
 
 type Rating struct {
-	ID         int         `json:"id"`
-	UserID     int         `json:"user_id"`
-	HotelID    int         `json:"hotel_id"`
-	Rating     float64     `json:"rating"`
-	ReviewText pgtype.Text `json:"review_text"`
-	CreatedAt  time.Time   `json:"created_at"`
-	UpdatedAt  time.Time   `json:"updated_at"`
+	ID         int       `json:"id"`
+	UserID     int       `json:"user_id"`
+	HotelID    int       `json:"hotel_id"`
+	Rating     float64   `json:"rating"`
+	ReviewText string    `json:"review_text"`
+	CreatedAt  time.Time `json:"created_at"`
+	UpdatedAt  time.Time `json:"updated_at"`
+	Banned     bool      `json:"banned"`
 }
 
 type Recommendation struct {
