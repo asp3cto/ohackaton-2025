@@ -15,7 +15,7 @@ import (
 	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/server/types"
 )
 
-// TODO: replace with real auth
+// TODO: replace with real auth.
 const mockUserID = 1
 
 func (s *Server) Hotels(c echo.Context) error {

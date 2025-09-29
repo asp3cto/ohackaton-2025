@@ -15,14 +15,14 @@ import (
 func (s *Server) HotelRatings(c echo.Context) error {
 	ctx := c.Request().Context()
 
-	getBanned := false
-
+	var getBanned bool
 	getBannedParam := c.QueryParam("banned")
-	if getBannedParam == "true" {
+	switch getBannedParam {
+	case "true":
 		getBanned = true
-	} else if getBannedParam == "false" || getBannedParam == "" {
+	case "false", "":
 		getBanned = false
-	} else {
+	default:
 		return echo.ErrBadRequest
 	}
 

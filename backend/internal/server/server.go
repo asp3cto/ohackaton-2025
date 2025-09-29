@@ -53,7 +53,6 @@ func (s *Server) Setup() {
 	ratings.GET("", s.HotelRatings)
 	ratings.POST("/:id/ban", s.BanRating)
 	ratings.POST("", s.CreateRating)
-
 }
 
 func (s *Server) Start(address string) error {
