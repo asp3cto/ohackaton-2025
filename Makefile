@@ -120,3 +120,7 @@ initdb:
 	psql -U postgres -c "CREATE DATABASE hotel_recommendations"
 	goose  -dir sql/migrations postgres "user=postgres password=postgres dbname=hotel_recommendations sslmode=disable" up
 	make sqlc
+
+lint:
+	@echo "$(GREEN)Запуск golangci-lint...$(NC)"
+	cd backend && golangci-lint run -c .golangci.yml

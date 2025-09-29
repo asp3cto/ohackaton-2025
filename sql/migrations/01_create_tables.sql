@@ -66,3 +66,19 @@ CREATE TRIGGER trigger_update_ratings_updated_at
     BEFORE UPDATE ON ratings
     FOR EACH ROW
     EXECUTE FUNCTION update_ratings_updated_at();
+
+
+-- +goose Down
+DROP TRIGGER IF EXISTS trigger_update_ratings_updated_at ON ratings;
+DROP FUNCTION IF EXISTS update_ratings_updated_at();
+DROP INDEX IF EXISTS idx_hotels_name;
+DROP INDEX IF EXISTS idx_users_username;
+DROP INDEX IF EXISTS idx_friendships_friend_id;
+DROP INDEX IF EXISTS idx_friendships_user_id;
+DROP INDEX IF EXISTS idx_ratings_rating;
+DROP INDEX IF EXISTS idx_ratings_hotel_id;
+DROP INDEX IF EXISTS idx_ratings_user_id;
+DROP TABLE IF EXISTS friendships;
+DROP TABLE IF EXISTS ratings;
+DROP TABLE IF EXISTS hotels;
+DROP TABLE IF EXISTS users;

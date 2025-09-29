@@ -114,3 +114,9 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 -- +goose StatementEnd
+
+-- +goose Down
+DROP FUNCTION IF EXISTS get_friend_stats(INTEGER);
+DROP FUNCTION IF EXISTS get_recommendations(INTEGER, INTEGER, DECIMAL, INTEGER);
+DROP FUNCTION IF EXISTS get_hotel_rating(INTEGER, INTEGER, INTEGER, DECIMAL);
+DROP FUNCTION IF EXISTS get_friends_with_weights(INTEGER, INTEGER, DECIMAL);

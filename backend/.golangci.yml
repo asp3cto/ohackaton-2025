@@ -1,0 +1,71 @@
+version: "2"
+linters:
+  default: all
+  disable:
+    - cyclop
+    - depguard
+    - errcheck
+    - errchkjson
+    - exhaustruct
+    - funlen
+    - gochecknoglobals
+    - gochecknoinits
+    - gocognit
+    - godox
+    - musttag
+    - nestif
+    - nlreturn
+    - nolintlint
+    - nonamedreturns
+    - perfsprint
+    - prealloc
+    - revive
+    - tagliatelle
+    - testpackage
+    - thelper
+    - varnamelen
+    - wrapcheck
+    - wsl_v5
+    - wsl
+    - embeddedstructfieldcheck
+    - noinlineerr
+  settings:
+    funlen:
+      lines: 100
+  exclusions:
+    generated: lax
+    presets:
+      - comments
+      - common-false-positives
+      - legacy
+      - std-error-handling
+    rules:
+      - linters:
+          - bodyclose
+          - gosec
+          - paralleltest
+        path: _test\.go
+      - linters:
+          - gosec
+          - inamedparam
+          - interfacebloat
+        path: internal/database
+      - linters:
+          - gocritic
+        path: cmd/api
+      - linters:
+          - ireturn
+        path: pkg/typed
+    paths:
+      - third_party$
+      - builtin$
+      - examples$
+formatters:
+  enable:
+    - gofmt
+  exclusions:
+    generated: lax
+    paths:
+      - third_party$
+      - builtin$
+      - examples$

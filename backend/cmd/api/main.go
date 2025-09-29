@@ -82,7 +82,7 @@ func main() {
 
 	ctx, cancel = context.WithTimeout(context.Background(), shutdownTimeout)
 
-	if err := s.Shutdown(context.Background()); err != nil {
+	if err := s.Shutdown(ctx); err != nil {
 		l.Error("server shutdown", slog.Any("error", err))
 		os.Exit(1)
 	}
