@@ -13,9 +13,48 @@ import (
 )
 
 func (s *Server) HotelRatings(c echo.Context) error {
+	ctx := c.Request().Context()
+
+	getBanned := false
+
+	getBannedParam := c.QueryParam("banned")
+	if getBannedParam == "true" {
+		getBanned = true
+	} else if getBannedParam == "false" || getBannedParam == "" {
+		getBanned = false
+	} else {
+		return echo.ErrBadRequest
+	}
+
 	idParam := c.QueryParam("hotel_id")
 	if idParam == "" {
-		return echo.ErrBadRequest
+		ratings, err := s.db.GetAllRatingsByBanStatus(ctx, sqlc.GetAllRatingsByBanStatusParams{
+			CurrentUserID: mockUserID,
+			Banned:        getBanned,
+		})
+		if err != nil {
+			c.Logger().Error("getting all ratings from db", slog.Any("error", err))
+			return echo.ErrInternalServerError
+		}
+
+		res := make([]types.RatingResponse, 0, len(ratings))
+		for _, rating := range ratings {
+			res = append(res, types.RatingResponse{
+				ID:         rating.ID,
+				HotelID:    rating.HotelID,
+				Rating:     rating.Rating,
+				ReviewText: rating.ReviewText,
+				CreatedAt:  rating.CreatedAt,
+				User: types.RatingUserInfo{
+					ID:        rating.UserID,
+					Username:  rating.UserName,
+					AvatarUrl: "coming soon",
+					IsFriend:  rating.IsFriend,
+				},
+			})
+		}
+
+		return c.JSON(http.StatusOK, res)
 	}
 
 	id, err := strconv.Atoi(idParam)
@@ -23,10 +62,11 @@ func (s *Server) HotelRatings(c echo.Context) error {
 		return echo.ErrBadRequest
 	}
 
-	ratings, err := s.db.GetRatingsForHotel(c.Request().Context(),
-		sqlc.GetRatingsForHotelParams{
+	ratings, err := s.db.GetRatingsForHotelByBanStatus(ctx,
+		sqlc.GetRatingsForHotelByBanStatusParams{
 			CurrentUserID: mockUserID,
 			HotelID:       id,
+			Banned:        getBanned,
 		},
 	)
 	if err != nil {

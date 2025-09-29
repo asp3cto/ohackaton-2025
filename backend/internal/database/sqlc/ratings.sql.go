@@ -48,7 +48,7 @@ func (q *Queries) CreateRating(ctx context.Context, arg CreateRatingParams) (int
 	return id, err
 }
 
-const getRatingsForHotel = `-- name: GetRatingsForHotel :many
+const getAllRatingsByBanStatus = `-- name: GetAllRatingsByBanStatus :many
 SELECT
     r.id,
     r.user_id,
@@ -64,16 +64,16 @@ SELECT
 FROM ratings r
          JOIN users u ON u.id = r.user_id
          LEFT JOIN friendships f ON (f.user_id = $1 AND f.friend_id = r.user_id)
-WHERE r.hotel_id = $2 AND r.banned = false
+WHERE r.banned = $2
 ORDER BY r.created_at DESC
 `
 
-type GetRatingsForHotelParams struct {
-	CurrentUserID int `json:"current_user_id"`
-	HotelID       int `json:"hotel_id"`
+type GetAllRatingsByBanStatusParams struct {
+	CurrentUserID int  `json:"current_user_id"`
+	Banned        bool `json:"banned"`
 }
 
-type GetRatingsForHotelRow struct {
+type GetAllRatingsByBanStatusRow struct {
 	ID         int       `json:"id"`
 	UserID     int       `json:"user_id"`
 	HotelID    int       `json:"hotel_id"`
@@ -84,15 +84,81 @@ type GetRatingsForHotelRow struct {
 	IsFriend   bool      `json:"is_friend"`
 }
 
-func (q *Queries) GetRatingsForHotel(ctx context.Context, arg GetRatingsForHotelParams) ([]GetRatingsForHotelRow, error) {
-	rows, err := q.db.Query(ctx, getRatingsForHotel, arg.CurrentUserID, arg.HotelID)
+func (q *Queries) GetAllRatingsByBanStatus(ctx context.Context, arg GetAllRatingsByBanStatusParams) ([]GetAllRatingsByBanStatusRow, error) {
+	rows, err := q.db.Query(ctx, getAllRatingsByBanStatus, arg.CurrentUserID, arg.Banned)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	var items []GetRatingsForHotelRow
+	var items []GetAllRatingsByBanStatusRow
 	for rows.Next() {
-		var i GetRatingsForHotelRow
+		var i GetAllRatingsByBanStatusRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.UserID,
+			&i.HotelID,
+			&i.Rating,
+			&i.ReviewText,
+			&i.CreatedAt,
+			&i.UserName,
+			&i.IsFriend,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const getRatingsForHotelByBanStatus = `-- name: GetRatingsForHotelByBanStatus :many
+SELECT
+    r.id,
+    r.user_id,
+    r.hotel_id,
+    r.rating,
+    r.review_text,
+    r.created_at,
+    u.username as user_name,
+    CASE
+        WHEN f.friend_id IS NOT NULL THEN true
+        ELSE false
+        END as is_friend
+FROM ratings r
+         JOIN users u ON u.id = r.user_id
+         LEFT JOIN friendships f ON (f.user_id = $1 AND f.friend_id = r.user_id)
+WHERE r.hotel_id = $2 AND r.banned = $3
+ORDER BY r.created_at DESC
+`
+
+type GetRatingsForHotelByBanStatusParams struct {
+	CurrentUserID int  `json:"current_user_id"`
+	HotelID       int  `json:"hotel_id"`
+	Banned        bool `json:"banned"`
+}
+
+type GetRatingsForHotelByBanStatusRow struct {
+	ID         int       `json:"id"`
+	UserID     int       `json:"user_id"`
+	HotelID    int       `json:"hotel_id"`
+	Rating     int       `json:"rating"`
+	ReviewText string    `json:"review_text"`
+	CreatedAt  time.Time `json:"created_at"`
+	UserName   string    `json:"user_name"`
+	IsFriend   bool      `json:"is_friend"`
+}
+
+func (q *Queries) GetRatingsForHotelByBanStatus(ctx context.Context, arg GetRatingsForHotelByBanStatusParams) ([]GetRatingsForHotelByBanStatusRow, error) {
+	rows, err := q.db.Query(ctx, getRatingsForHotelByBanStatus, arg.CurrentUserID, arg.HotelID, arg.Banned)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []GetRatingsForHotelByBanStatusRow
+	for rows.Next() {
+		var i GetRatingsForHotelByBanStatusRow
 		if err := rows.Scan(
 			&i.ID,
 			&i.UserID,
