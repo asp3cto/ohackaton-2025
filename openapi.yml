@@ -374,12 +374,12 @@ components:
           description: ID of the hotel being rated
           example: 1
         rating:
-          type: number
-          format: double
+          type: integer
+          format: int32
           description: Rating value from 1 to 5
           minimum: 1
           maximum: 5
-          example: 4.5
+          example: 3
         review_text:
           type: string
           description: Text review content
@@ -436,12 +436,12 @@ components:
           minimum: 1
           example: 1
         rating:
-          type: number
-          format: double
+          type: integer
+          format: int32
           description: Rating value from 1 to 5
           minimum: 1
           maximum: 5
-          example: 4.5
+          example: 4
         review_text:
           type: string
           description: Text review content

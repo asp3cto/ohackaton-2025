@@ -30,7 +30,7 @@ type Rating struct {
 	ID         int       `json:"id"`
 	UserID     int       `json:"user_id"`
 	HotelID    int       `json:"hotel_id"`
-	Rating     float64   `json:"rating"`
+	Rating     int       `json:"rating"`
 	ReviewText string    `json:"review_text"`
 	CreatedAt  time.Time `json:"created_at"`
 	UpdatedAt  time.Time `json:"updated_at"`

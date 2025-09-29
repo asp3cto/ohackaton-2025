@@ -5,7 +5,7 @@ import "time"
 type RatingResponse struct {
 	ID         int            `json:"id"`
 	HotelID    int            `json:"hotel_id"`
-	Rating     float64        `json:"rating"`
+	Rating     int            `json:"rating"`
 	ReviewText string         `json:"review_text"`
 	CreatedAt  time.Time      `json:"created_at"`
 	User       RatingUserInfo `json:"user"`
@@ -19,9 +19,9 @@ type RatingUserInfo struct {
 }
 
 type CreateRatingRequest struct {
-	HotelID    int     `json:"hotel_id"`
-	Rating     float64 `json:"rating"`
-	ReviewText string  `json:"review_text"`
+	HotelID    int    `json:"hotel_id"`
+	Rating     int    `json:"rating"`
+	ReviewText string `json:"review_text"`
 }
 
 type CreateRatingResponse struct {
