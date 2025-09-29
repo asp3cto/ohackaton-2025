@@ -91,6 +91,19 @@ services:
     networks:
       - hotel_network
 
+  swagger:
+    image: swaggerapi/swagger-ui:v5.18.2
+    container_name: hotel_recommendations_swagger
+    ports:
+      - "${SWAGGER_PORT}:8080"
+    volumes:
+      - ./openapi.yml:/openapi.yml
+    environment:
+      SWAGGER_JSON: /openapi.yml
+      BASE_URL: /swagger
+    networks:
+      - hotel_network
+
   migrations:
     image: ghcr.io/kukymbr/goose-docker-cmd:3.24.3
     container_name: hotel_recommendations_migrations
