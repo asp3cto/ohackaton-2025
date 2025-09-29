@@ -2,42 +2,115 @@ services:
   postgres:
     image: postgres:17-alpine
     container_name: hotel_recommendations_db
-    env_file:
-      - .env
+#    env_file:
+#      - .env.pg
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-hotel_recommendations}
-      POSTGRES_USER: ${POSTGRES_USER:-postgres}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-password}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_PORT: ${POSTGRES_PORT}
+      POSTGRES_SSLMODE: ${POSTGRES_SSLMODE}
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "5432:${POSTGRES_PORT}"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./sql:/docker-entrypoint-initdb.d
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-hotel_recommendations}"]
-      interval: 10s
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
       timeout: 5s
       retries: 5
     networks:
       - hotel_network
 
-  adminer:
-    image: adminer:latest
-    container_name: hotel_recommendations_admin
-    env_file:
-      - .env
+  minio:
+    image: minio/minio:RELEASE.2025-09-07T16-13-09Z
+    container_name: hotel_recommendations_minio
+#    env_file:
+#      - .env.minio
     ports:
-      - "${ADMINER_PORT:-8080}:8080"
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    command: server /data --console-address ":9001"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 5s
+      timeout: 5s
+      retries: 3
+    networks:
+      - hotel_network
+
+  api:
+    build:
+      context: .
+      dockerfile: ./backend/cmd/api/Dockerfile
+    container_name: hotel_recommendations_api
+#    env_file:
+#      - .env.minio
+#      - .env.pg
+    environment:
+      DB_URL: "host=postgres port=5432 user=${POSTGRES_USER} password=${POSTGRES_PASSWORD} dbname=${POSTGRES_DB} sslmode=${POSTGRES_SSLMODE}"
+      MINIO_ID: ${MINIO_ROOT_USER}
+      MINIO_KEY: ${MINIO_ROOT_PASSWORD}
+      MINIO_ENDPOINT: ${MINIO_ENDPOINT}
+      MINIO_BUCKET: ${MINIO_BUCKET}
+    ports:
+      - "${API_PORT}:80"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      migrations:
+        condition: service_completed_successfully
+    networks:
+      - hotel_network
+
+  adminer:
+    image: adminer:5
+    container_name: hotel_recommendations_admin
+#    env_file:
+#      - .env.pg
+    ports:
+      - "${ADMINER_PORT}:8080"
     environment:
       ADMINER_DEFAULT_SERVER: postgres
+#      POSTGRES_HOST: postgres
+#      POSTGRES_PORT: ${POSTGRES_PORT}
+#      POSTGRES_USER: ${POSTGRES_USER}
+#      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+#      POSTGRES_DB: ${POSTGRES_DB}
+#      POSTGRES_SSLMODE: ${POSTGRES_SSLMODE}
     depends_on:
       postgres:
         condition: service_healthy
     networks:
       - hotel_network
 
+  migrations:
+    image: ghcr.io/kukymbr/goose-docker-cmd:3.24.3
+    container_name: hotel_recommendations_migrations
+    volumes:
+      - ./sql/migrations:/migrations
+    environment:
+      GOOSE_MIGRATION_DIR: "/migrations"
+      GOOSE_DRIVER: "postgres"
+      GOOSE_DBSTRING: "host=postgres port=5432 user=${POSTGRES_USER} password=${POSTGRES_PASSWORD} dbname=${POSTGRES_DB} sslmode=${POSTGRES_SSLMODE}"
+    command: up
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - hotel_network
+    restart: "no"
+
 volumes:
   postgres_data:
+  minio_data:
 
 networks:
   hotel_network:

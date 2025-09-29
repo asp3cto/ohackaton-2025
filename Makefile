@@ -109,3 +109,14 @@ playbook-system:
 playbook-compose:
 	@echo "$(GREEN)Выполнение Ansible playbook для развертывания контейнеров...$(NC)"
 	ansible-playbook -i inventory.yml playbook-compose.yml
+
+sqlc:
+	@echo "$(GREEN)Генерация кода с помощью sqlc...$(NC)"
+	sqlc generate
+
+# Для локальной разработки
+initdb:
+	psql -U postgres -c "DROP DATABASE IF EXISTS hotel_recommendations"
+	psql -U postgres -c "CREATE DATABASE hotel_recommendations"
+	goose  -dir sql/migrations postgres "user=postgres password=postgres dbname=hotel_recommendations sslmode=disable" up
+	make sqlc

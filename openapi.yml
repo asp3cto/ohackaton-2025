@@ -1,0 +1,297 @@
+openapi: 3.0.3
+info:
+  title: Friends Recommend
+  description: API for managing hotels and their ratings based on friends' reviews.
+  version: 1.0.0
+
+paths:
+  /health:
+    get:
+      summary: Health check endpoint
+      description: Returns 200 OK if the service is healthy
+      operationId: healthCheck
+      responses:
+        '200':
+          description: Service is healthy
+      tags:
+        - Health
+
+  /hotels:
+    get:
+      summary: Get all hotels
+      description: Retrieve a list of all hotels with ratings and pricing information
+      operationId: getHotels
+      responses:
+        '200':
+          description: Successful response with list of hotels
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HotelResponse'
+        '404':
+            description: No hotels found
+        '500':
+          description: Internal server error
+      tags:
+        - Hotels
+
+    post:
+      summary: Create a new hotel
+      description: Create a new hotel with basic information
+      operationId: createHotel
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HotelCreateRequest'
+      responses:
+        '201':
+          description: Hotel created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HotelCreateResponse'
+        '400':
+          description: Bad request - invalid input data
+        '500':
+          description: Internal server error
+      tags:
+        - Hotels
+
+  /hotels/{id}:
+    get:
+      summary: Get hotel by ID
+      description: Retrieve a specific hotel by its ID
+      operationId: getHotelById
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Hotel ID
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+      responses:
+        '200':
+          description: Successful response with hotel details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HotelResponse'
+        '400':
+          description: Bad request - invalid hotel ID
+        '404':
+          description: Hotel not found
+        '500':
+          description: Internal server error
+      tags:
+        - Hotels
+
+    delete:
+      summary: Delete hotel
+      description: Delete a hotel by its ID
+      operationId: deleteHotel
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Hotel ID
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+      responses:
+        '200':
+          description: Hotel deleted successfully
+        '400':
+          description: Bad request - invalid hotel ID
+        '500':
+          description: Internal server error
+      tags:
+        - Hotels
+
+  /hotels/{id}/img:
+    get:
+      summary: Get hotel image
+      description: Retrieve the image for a specific hotel
+      operationId: getHotelImage
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Hotel ID
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+      responses:
+        '200':
+          description: Hotel image
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+        '400':
+          description: Bad request - invalid hotel ID
+        '404':
+          description: Image not found
+        '500':
+          description: Internal server error
+      tags:
+        - Hotels
+        - Images
+
+    post:
+      summary: Upload hotel image
+      description: Upload an image for a specific hotel
+      operationId: uploadHotelImage
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Hotel ID
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                image:
+                  type: string
+                  format: binary
+                  description: Image file to upload
+              required:
+                - image
+      responses:
+        '201':
+          description: Image uploaded successfully
+        '400':
+          description: Bad request - invalid hotel ID or missing image
+        '500':
+          description: Internal server error
+      tags:
+        - Hotels
+        - Images
+
+components:
+  schemas:
+    HotelResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+          description: Unique identifier for the hotel
+          example: 1
+        name:
+          type: string
+          description: Name of the hotel
+          example: "Grand Plaza Hotel"
+        description:
+          type: string
+          description: Description of the hotel
+          example: "Luxury hotel in the heart of the city"
+        location:
+          type: string
+          description: Location of the hotel
+          example: "New York, NY"
+        overall_rating:
+          type: number
+          format: double
+          description: Overall rating based on all reviews
+          minimum: 0
+          maximum: 5
+          example: 4.5
+        friends_rating:
+          type: number
+          format: double
+          description: Rating based on friends' reviews
+          minimum: 0
+          maximum: 5
+          example: 4.2
+        price_per_night:
+          type: number
+          format: double
+          description: Price per night in dollars
+          minimum: 0
+          example: 199.99
+        image_url:
+          type: string
+          description: URL to the hotel's image
+          example: "/api/v1/hotels/1/img"
+      required:
+        - id
+        - name
+        - description
+        - location
+        - overall_rating
+        - friends_rating
+        - price_per_night
+        - image_url
+
+    HotelCreateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Name of the hotel
+          minLength: 1
+          example: "Grand Plaza Hotel"
+        description:
+          type: string
+          description: Description of the hotel
+          minLength: 1
+          example: "Luxury hotel in the heart of the city"
+        location:
+          type: string
+          description: Location of the hotel
+          minLength: 1
+          example: "New York, NY"
+        price_per_night:
+          type: number
+          format: double
+          description: Price per night in dollars
+          minimum: 0.01
+          example: 199.99
+      required:
+        - name
+        - description
+        - location
+        - price_per_night
+
+    HotelCreateResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+          description: ID of the newly created hotel
+          example: 1
+      required:
+        - id
+
+    Error:
+      type: object
+      properties:
+        message:
+          type: string
+          description: Error message
+          example: "Hotel not found"
+
+tags:
+  - name: Health
+    description: Health check operations
+  - name: Hotels
+    description: Hotel management operations
+  - name: Images
+    description: Image management operations
