@@ -1,6 +1,7 @@
 package server
 
 import (
+	"log/slog"
 	"net/http"
 	"strconv"
 	"time"
@@ -29,7 +30,7 @@ func (s *Server) HotelRatings(c echo.Context) error {
 		},
 	)
 	if err != nil {
-		c.Logger().Error("getting ratings from db", err)
+		c.Logger().Error("getting ratings from db", slog.Any("error", err))
 		return echo.ErrInternalServerError
 	}
 

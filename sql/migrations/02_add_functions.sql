@@ -72,7 +72,7 @@ CREATE OR REPLACE FUNCTION get_recommendations(
 )
 RETURNS TABLE(
     hotel_id INTEGER,
-    hotel_name VARCHAR,
+--     hotel_name VARCHAR,
     rating DECIMAL,
     friend_count INTEGER,
     own_rating DECIMAL
@@ -81,10 +81,10 @@ BEGIN
     RETURN QUERY
     SELECT
         h.id,
-        h.name,
+--         h.name,
         gr.weighted_rating,
         gr.friend_count,
-        u_rating.rating
+        u_rating.rating::DECIMAL
     FROM hotels h
     CROSS JOIN LATERAL get_hotel_rating(p_user_id, h.id, p_max_depth, p_base_weight) gr
     LEFT JOIN ratings u_rating ON u_rating.user_id = p_user_id AND u_rating.hotel_id = h.id
