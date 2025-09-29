@@ -8,7 +8,30 @@ package sqlc
 import (
 	"context"
 	"time"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
+
+const calculateUserRecommendations = `-- name: CalculateUserRecommendations :exec
+SELECT update_user_recommendations($1, $2, $3, $4)
+`
+
+type CalculateUserRecommendationsParams struct {
+	UserID     int     `json:"user_id"`
+	MaxDepth   int     `json:"max_depth"`
+	BaseWeight float64 `json:"base_weight"`
+	MaxLimit   int     `json:"max_limit"`
+}
+
+func (q *Queries) CalculateUserRecommendations(ctx context.Context, arg CalculateUserRecommendationsParams) error {
+	_, err := q.db.Exec(ctx, calculateUserRecommendations,
+		arg.UserID,
+		arg.MaxDepth,
+		arg.BaseWeight,
+		arg.MaxLimit,
+	)
+	return err
+}
 
 const createHotel = `-- name: CreateHotel :one
 INSERT INTO hotels (name, description, location, daily_price, created_at)
@@ -46,6 +69,153 @@ func (q *Queries) DeleteHotel(ctx context.Context, hotelID int) error {
 	return err
 }
 
+const getUserRecommendations = `-- name: GetUserRecommendations :many
+SELECT 
+    r.position,
+    h.id,
+    h.name,
+    h.description,
+    h.location,
+    h.created_at,
+    h.daily_price,
+    r.weighted_rating as friends_rating,
+    r.friend_count,
+    r.own_rating,
+    COALESCE(ROUND(AVG(rat.rating)::numeric, 2), 0)::numeric as overall_rating
+FROM recommendations r
+JOIN hotels h ON h.id = r.hotel_id
+LEFT JOIN ratings rat ON rat.hotel_id = h.id
+WHERE r.user_id = $1
+GROUP BY r.position, h.id, h.name, h.description, h.location, h.created_at, h.daily_price, r.weighted_rating, r.friend_count, r.own_rating
+ORDER BY r.position
+LIMIT $2
+`
+
+type GetUserRecommendationsParams struct {
+	UserID   int   `json:"user_id"`
+	MaxLimit int32 `json:"max_limit"`
+}
+
+type GetUserRecommendationsRow struct {
+	Position      int            `json:"position"`
+	ID            int            `json:"id"`
+	Name          string         `json:"name"`
+	Description   string         `json:"description"`
+	Location      string         `json:"location"`
+	CreatedAt     time.Time      `json:"created_at"`
+	DailyPrice    float64        `json:"daily_price"`
+	FriendsRating float64        `json:"friends_rating"`
+	FriendCount   int            `json:"friend_count"`
+	OwnRating     pgtype.Numeric `json:"own_rating"`
+	OverallRating float64        `json:"overall_rating"`
+}
+
+func (q *Queries) GetUserRecommendations(ctx context.Context, arg GetUserRecommendationsParams) ([]GetUserRecommendationsRow, error) {
+	rows, err := q.db.Query(ctx, getUserRecommendations, arg.UserID, arg.MaxLimit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []GetUserRecommendationsRow
+	for rows.Next() {
+		var i GetUserRecommendationsRow
+		if err := rows.Scan(
+			&i.Position,
+			&i.ID,
+			&i.Name,
+			&i.Description,
+			&i.Location,
+			&i.CreatedAt,
+			&i.DailyPrice,
+			&i.FriendsRating,
+			&i.FriendCount,
+			&i.OwnRating,
+			&i.OverallRating,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const getUserRecommendationsByRating = `-- name: GetUserRecommendationsByRating :many
+SELECT 
+    h.id,
+    h.name,
+    h.description,
+    h.location,
+    h.created_at,
+    h.daily_price,
+    COALESCE(ROUND(gr.weighted_rating::numeric, 2), 0)::numeric as friends_rating,
+    COALESCE(gr.friend_count, 0) as friend_count,
+    COALESCE(ROUND(AVG(r.rating)::numeric, 2), 0)::numeric as overall_rating
+FROM hotels h
+CROSS JOIN LATERAL get_hotel_rating($1, h.id, $2, $3) AS gr(weighted_rating, friend_count)
+LEFT JOIN ratings r ON r.hotel_id = h.id
+WHERE gr.friend_count > 0
+GROUP BY h.id, h.name, h.description, h.location, h.created_at, h.daily_price, gr.weighted_rating, gr.friend_count
+ORDER BY friends_rating DESC, overall_rating DESC, h.name
+LIMIT $4
+`
+
+type GetUserRecommendationsByRatingParams struct {
+	UserID     int     `json:"user_id"`
+	MaxDepth   int     `json:"max_depth"`
+	BaseWeight float64 `json:"base_weight"`
+	MaxLimit   int32   `json:"max_limit"`
+}
+
+type GetUserRecommendationsByRatingRow struct {
+	ID            int         `json:"id"`
+	Name          string      `json:"name"`
+	Description   string      `json:"description"`
+	Location      string      `json:"location"`
+	CreatedAt     time.Time   `json:"created_at"`
+	DailyPrice    float64     `json:"daily_price"`
+	FriendsRating float64     `json:"friends_rating"`
+	FriendCount   interface{} `json:"friend_count"`
+	OverallRating float64     `json:"overall_rating"`
+}
+
+func (q *Queries) GetUserRecommendationsByRating(ctx context.Context, arg GetUserRecommendationsByRatingParams) ([]GetUserRecommendationsByRatingRow, error) {
+	rows, err := q.db.Query(ctx, getUserRecommendationsByRating,
+		arg.UserID,
+		arg.MaxDepth,
+		arg.BaseWeight,
+		arg.MaxLimit,
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []GetUserRecommendationsByRatingRow
+	for rows.Next() {
+		var i GetUserRecommendationsByRatingRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.Name,
+			&i.Description,
+			&i.Location,
+			&i.CreatedAt,
+			&i.DailyPrice,
+			&i.FriendsRating,
+			&i.FriendCount,
+			&i.OverallRating,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const hotelByID = `-- name: HotelByID :one
 SELECT
     h.id,
@@ -55,13 +225,13 @@ SELECT
     h.created_at,
     h.daily_price,
     COALESCE(ROUND(AVG(r.rating)::numeric, 2), 0)::numeric as overall_rating,
-    COALESCE(ROUND(gr.weighted_rating::numeric, 2), 0)::numeric as friends_rating,
-    COALESCE(gr.friend_count, 0) as friend_count
+    COALESCE(ROUND(rec.weighted_rating::numeric, 2), 0)::numeric as friends_rating,
+    COALESCE(rec.friend_count, 0) as friend_count
 FROM hotels h
          LEFT JOIN ratings r ON r.hotel_id = h.id
-         CROSS JOIN LATERAL get_hotel_rating($1, h.id, 3, 0.7) AS gr(weighted_rating, friend_count)
+         LEFT JOIN recommendations rec ON rec.hotel_id = h.id AND rec.user_id = $1
 WHERE h.id = $2
-GROUP BY h.id, h.name, h.description, h.location, h.created_at, h.daily_price, gr.weighted_rating, gr.friend_count
+GROUP BY h.id, h.name, h.description, h.location, h.created_at, h.daily_price, rec.weighted_rating, rec.friend_count
 `
 
 type HotelByIDParams struct {
@@ -70,15 +240,15 @@ type HotelByIDParams struct {
 }
 
 type HotelByIDRow struct {
-	ID            int         `json:"id"`
-	Name          string      `json:"name"`
-	Description   string      `json:"description"`
-	Location      string      `json:"location"`
-	CreatedAt     time.Time   `json:"created_at"`
-	DailyPrice    float64     `json:"daily_price"`
-	OverallRating float64     `json:"overall_rating"`
-	FriendsRating float64     `json:"friends_rating"`
-	FriendCount   interface{} `json:"friend_count"`
+	ID            int       `json:"id"`
+	Name          string    `json:"name"`
+	Description   string    `json:"description"`
+	Location      string    `json:"location"`
+	CreatedAt     time.Time `json:"created_at"`
+	DailyPrice    float64   `json:"daily_price"`
+	OverallRating float64   `json:"overall_rating"`
+	FriendsRating float64   `json:"friends_rating"`
+	FriendCount   int       `json:"friend_count"`
 }
 
 func (q *Queries) HotelByID(ctx context.Context, arg HotelByIDParams) (HotelByIDRow, error) {

@@ -9,8 +9,12 @@ import (
 )
 
 type Querier interface {
+	CalculateUserRecommendations(ctx context.Context, arg CalculateUserRecommendationsParams) error
 	CreateHotel(ctx context.Context, arg CreateHotelParams) (int, error)
 	DeleteHotel(ctx context.Context, hotelID int) error
+	GetAllUsers(ctx context.Context) ([]User, error)
+	GetUserRecommendations(ctx context.Context, arg GetUserRecommendationsParams) ([]GetUserRecommendationsRow, error)
+	GetUserRecommendationsByRating(ctx context.Context, arg GetUserRecommendationsByRatingParams) ([]GetUserRecommendationsByRatingRow, error)
 	HotelByID(ctx context.Context, arg HotelByIDParams) (HotelByIDRow, error)
 	Hotels(ctx context.Context, userID int) ([]HotelsRow, error)
 }

@@ -36,6 +36,17 @@ type Rating struct {
 	UpdatedAt  time.Time   `json:"updated_at"`
 }
 
+type Recommendation struct {
+	ID             int            `json:"id"`
+	UserID         int            `json:"user_id"`
+	HotelID        int            `json:"hotel_id"`
+	Position       int            `json:"position"`
+	WeightedRating float64        `json:"weighted_rating"`
+	FriendCount    int            `json:"friend_count"`
+	OwnRating      pgtype.Numeric `json:"own_rating"`
+	CalculatedAt   time.Time      `json:"calculated_at"`
+}
+
 type User struct {
 	ID        int       `json:"id"`
 	Username  string    `json:"username"`

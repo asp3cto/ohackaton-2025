@@ -24,13 +24,13 @@ SELECT
     h.created_at,
     h.daily_price,
     COALESCE(ROUND(AVG(r.rating)::numeric, 2), 0)::numeric as overall_rating,
-    COALESCE(ROUND(gr.weighted_rating::numeric, 2), 0)::numeric as friends_rating,
-    COALESCE(gr.friend_count, 0) as friend_count
+    COALESCE(ROUND(rec.weighted_rating::numeric, 2), 0)::numeric as friends_rating,
+    COALESCE(rec.friend_count, 0) as friend_count
 FROM hotels h
          LEFT JOIN ratings r ON r.hotel_id = h.id
-         CROSS JOIN LATERAL get_hotel_rating(@user_id, h.id, 3, 0.7) AS gr(weighted_rating, friend_count)
+         LEFT JOIN recommendations rec ON rec.hotel_id = h.id AND rec.user_id = @user_id
 WHERE h.id = @hotel_id
-GROUP BY h.id, h.name, h.description, h.location, h.created_at, h.daily_price, gr.weighted_rating, gr.friend_count;
+GROUP BY h.id, h.name, h.description, h.location, h.created_at, h.daily_price, rec.weighted_rating, rec.friend_count;
 
 -- name: CreateHotel :one
 INSERT INTO hotels (name, description, location, daily_price, created_at)
