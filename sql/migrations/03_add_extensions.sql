@@ -30,8 +30,3 @@ BEGIN
     RAISE NOTICE 'Время начала: %', NOW();
 END $$;
 -- +goose StatementEnd
-
--- +goose Down
-DROP SCHEMA IF EXISTS recommendations CASCADE;
-DROP EXTENSION IF EXISTS pg_stat_statements;
-DROP EXTENSION IF EXISTS btree_gin;
