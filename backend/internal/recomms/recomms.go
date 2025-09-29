@@ -25,12 +25,14 @@ func NewScheduler(interval int, logger *slog.Logger, db *database.Database) *Sch
 
 func (s *Scheduler) Run(ctx context.Context) error {
 
-	t := time.NewTicker(time.Duration(s.interval))
+	t := time.NewTicker(time.Minute * time.Duration(s.interval))
 
 	// default params
 	maxLimit := 10
 	maxDepth := 3
 	baseWeigth := float64(0.7)
+
+	s.logger.InfoContext(ctx, "starting recommendations scheduler")
 
 	for {
 		select {
@@ -50,7 +52,7 @@ func (s *Scheduler) UpdateRecomms(ctx context.Context, maxLimit, maxDepth int, b
 	}
 
 	for _, user := range users {
-		s.logger.Info("calculating recommendations for user: %d", slog.Int("userID", user.ID))
+		s.logger.InfoContext(ctx, "calculating recommendations for user: %d", slog.Int("userID", user.ID))
 		s.db.CalculateUserRecommendations(
 			ctx,
 			sqlc.CalculateUserRecommendationsParams{
