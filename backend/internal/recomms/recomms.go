@@ -55,7 +55,7 @@ func (s *Scheduler) UpdateRecomms(ctx context.Context, maxLimit, maxDepth int, b
 	}
 
 	for _, user := range users {
-		s.logger.InfoContext(ctx, "calculating recommendations for user: %d", slog.Int("userID", user.ID))
+		s.logger.InfoContext(ctx, "calculating recommendations", slog.Int("user_id", user.ID))
 		err := s.db.CalculateUserRecommendations(
 			ctx,
 			sqlc.CalculateUserRecommendationsParams{
@@ -68,7 +68,7 @@ func (s *Scheduler) UpdateRecomms(ctx context.Context, maxLimit, maxDepth int, b
 		if err != nil {
 			s.logger.ErrorContext(
 				ctx, "calculating recommendations for user",
-				slog.Int("userID", user.ID), slog.Any("error", err),
+				slog.Int("user_id", user.ID), slog.Any("error", err),
 			)
 		}
 	}

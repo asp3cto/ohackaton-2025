@@ -74,6 +74,8 @@ func main() {
 		}
 	}()
 
+	l.Info("server started", slog.String("addr", cfg.Addr))
+
 	sh := recomms.NewScheduler(cfg.RecommsInterval, l, db)
 
 	go sh.Run(ctx)
