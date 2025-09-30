@@ -18,8 +18,8 @@ paths:
 
   /auth/login:
     post:
-      summary: Login with VK access token
-      description: Authenticate user with VK access token and receive JWT cookie
+      summary: Login with VK ID
+      description: Authenticate user with VK ID authorization code and receive JWT cookie
       operationId: login
       requestBody:
         required: true
@@ -41,9 +41,9 @@ paths:
                 type: string
                 example: jwt=<token>; Path=/; HttpOnly; SameSite=Lax
         '400':
-          description: Bad request - missing or invalid access token
+          description: Bad request - missing or invalid VK ID parameters
         '401':
-          description: Unauthorized - invalid VK access token
+          description: Unauthorized - invalid VK ID credentials
         '500':
           description: Internal server error
       tags:
@@ -376,12 +376,37 @@ components:
     AuthRequest:
       type: object
       properties:
-        access_token:
+        device_id:
           type: string
-          description: VK access token for authentication
-          example: "vk1.a.xxxxx"
+          description: Device identifier
+          example: "213h1g4jh34gjh13g41"
+        code:
+          type: string
+          description: Authorization code from VK OAuth
+          example: "vk.a.2...."
+        code_verifier:
+          type: string
+          description: PKCE code verifier
+          example: "hfjkwdhlfjwhfw"
+        redirect_uri:
+          type: string
+          description: OAuth redirect URI
+          example: "https://example.com/callback"
+        state:
+          type: string
+          description: OAuth state parameter
+          example: "ekjlwkejfwej"
+        client_id:
+          type: string
+          description: VK application client ID
+          example: "123456"
       required:
-        - access_token
+        - device_id
+        - code
+        - code_verifier
+        - redirect_uri
+        - state
+        - client_id
 
     AuthResponse:
       type: object

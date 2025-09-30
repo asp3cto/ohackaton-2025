@@ -5,9 +5,11 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log/slog"
 	"math/rand"
 	"net/http"
+	"net/url"
 	"os"
 	"slices"
 	"strconv"
@@ -37,18 +39,25 @@ func (s *Server) Login(c echo.Context) error {
 		return echo.ErrBadRequest
 	}
 
-	if req.AccessToken == "" {
+	if req.Code == "" || req.CodeVerifier == "" || req.DeviceID == "" || req.RedirectURI == "" ||
+		req.ClientID == "" || req.State == "" {
 		return echo.ErrBadRequest
 	}
 
-	vk := vkapi.NewVK(req.AccessToken)
+	token, err := s.fetchVKToken(req)
+	if err != nil {
+		c.Logger().Error("fetching vk token", slog.Any("error", err))
+		return echo.ErrUnauthorized
+	}
+
+	vk := vkapi.NewVK(token)
 	vkUser, err := vk.AccountGetProfileInfo(vkapi.Params{})
 	if err != nil {
 		c.Logger().Warn("getting user info from vk", slog.Any("error", err))
 		return echo.ErrUnauthorized
 	}
 
-	enc, err := s.e.Encrypt(req.AccessToken)
+	enc, err := s.e.Encrypt(token)
 	if err != nil {
 		c.Logger().Error("encrypting vk token", slog.Any("error", err))
 		return echo.ErrInternalServerError
@@ -403,4 +412,42 @@ func (s *Server) AdminMiddleware(next echo.HandlerFunc) echo.HandlerFunc {
 
 		return next(c)
 	}
+}
+
+type vkAuthResponse struct {
+	AccessToken string `json:"access_token"`
+}
+
+func (s *Server) fetchVKToken(creds types.AuthRequest) (string, error) {
+	data := url.Values{}
+	data.Set("grant_type", "authorization_code")
+	data.Set("code", creds.Code)
+	data.Set("code_verifier", creds.CodeVerifier)
+	data.Set("device_id", creds.DeviceID)
+	data.Set("state", creds.State)
+	data.Set("client_id", creds.ClientID)
+	data.Set("redirect_uri", creds.RedirectURI)
+
+	client := &http.Client{
+		Timeout: 10 * time.Second,
+	}
+
+	resp, err := client.PostForm("https://id.vk.com/oauth2/auth", data)
+	if err != nil {
+		return "", fmt.Errorf("failed to send request: %w", err)
+	}
+
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		return "", fmt.Errorf("unexpected status code: %d", resp.StatusCode)
+	}
+
+	var vkResp vkAuthResponse
+	err = json.NewDecoder(resp.Body).Decode(&vkResp)
+	if err != nil {
+		return "", fmt.Errorf("failed to decode response: %w", err)
+	}
+
+	return vkResp.AccessToken, nil
 }
