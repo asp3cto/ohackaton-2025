@@ -72,7 +72,6 @@ func (s *Server) Setup() {
 	auth.POST("/login", s.Login)
 	auth.POST("/logout", s.Logout)
 
-	// TODO: use auth
 	hotels := api.Group("/hotels", s.AuthMiddleware)
 	hotels.GET("", s.Hotels)
 	hotels.GET("/:id", s.Hotel)

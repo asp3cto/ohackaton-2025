@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"net/http"
 	"strconv"
+	"strings"
 
 	"github.com/labstack/echo/v4"
 
@@ -14,8 +15,6 @@ import (
 	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/images"
 	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/server/types"
 )
-
-// const mockUserID = 1
 
 func (s *Server) Hotels(c echo.Context) error {
 	userID, ok := c.Get("user_id").(int)
@@ -89,7 +88,7 @@ func (s *Server) Hotel(c echo.Context) error {
 		OverallRating: hotel.OverallRating,
 		FriendsRating: hotel.FriendsRating,
 		PricePerNight: hotel.DailyPrice,
-		ImageURL:      fmt.Sprintf("%s/%d/img", c.Path(), hotel.ID),
+		ImageURL:      fmt.Sprintf("%s/%d/img", strings.TrimSuffix(c.Path(), "/:id"), hotel.ID),
 	}
 
 	return c.JSON(http.StatusOK, result)
