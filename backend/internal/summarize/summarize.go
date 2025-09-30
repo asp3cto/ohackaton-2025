@@ -12,15 +12,17 @@ type Summarizer interface {
 }
 
 type OpenAISummarizer struct {
-	c *openai.Client
+	c     *openai.Client
+	model string
 }
 
-func NewOpenAIClient(apiKey string, baseURL string) *OpenAISummarizer {
+func NewOpenAIClient(apiKey string, baseURL string, model string) *OpenAISummarizer {
 	cfg := openai.DefaultConfig(apiKey)
 	cfg.BaseURL = baseURL
 
 	return &OpenAISummarizer{
-		c: openai.NewClientWithConfig(cfg),
+		c:     openai.NewClientWithConfig(cfg),
+		model: model,
 	}
 }
 
@@ -30,24 +32,29 @@ type RatingInfo struct {
 	Comment    string
 }
 
+const maxTokens = 4096
+
 func (c *OpenAISummarizer) Summarize(ctx context.Context, info []RatingInfo) (string, error) {
-	prompt := "Ты ассистент, который предоставляет обобщенную информацию по отзывам друзей об отеле. Пожалуйста, предоставь краткое резюме на русском языке, выделяя ключевые моменты, имена друзей и общие впечатления."
+	prompt := "Ты ассистент, который предоставляет обобщенную информацию по отзывам друзей об отеле. Пожалуйста," +
+		"предоставь краткое резюме на русском языке, выделяя ключевые моменты, имена друзей и общие впечатления."
 	for _, r := range info {
 		prompt += "\n\n"
-		prompt += r.FriendName + " поставил отелю оценку " + strconv.Itoa(r.Rating) + " из 5 и оставил следующий комментарий: " + r.Comment
+		prompt += r.FriendName +
+			" поставил отелю оценку " +
+			strconv.Itoa(r.Rating) + " из 5 и оставил следующий комментарий: " + r.Comment
 	}
 
 	resp, err := c.c.CreateChatCompletion(
 		ctx,
 		openai.ChatCompletionRequest{
-			Model: "deepseek-chat",
+			Model: c.model,
 			Messages: []openai.ChatCompletionMessage{
 				{
 					Role:    openai.ChatMessageRoleUser,
 					Content: prompt,
 				},
 			},
-			MaxCompletionTokens: 500,
+			MaxCompletionTokens: maxTokens,
 		},
 	)
 	if err != nil {

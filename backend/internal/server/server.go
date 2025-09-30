@@ -49,6 +49,16 @@ func (s *Server) Setup() {
 
 	s.Use(middleware.Recover())
 	s.Use(Logger())
+	s.Use(middleware.CORSWithConfig(middleware.CORSConfig{
+		AllowOrigins: []string{
+			"http://localhost:3000",
+			"http://localhost",
+		},
+		AllowMethods:     []string{echo.GET, echo.POST, echo.PUT, echo.DELETE, echo.PATCH, echo.OPTIONS},
+		AllowHeaders:     []string{echo.HeaderOrigin, echo.HeaderContentType, echo.HeaderAccept, echo.HeaderAuthorization},
+		AllowCredentials: true,
+		MaxAge:           86400,
+	}))
 
 	s.Pre(middleware.RemoveTrailingSlash())
 

@@ -149,7 +149,7 @@ func (s *Server) Login(c echo.Context) error {
 
 	c.SetCookie(cookie)
 
-	isAdmin := false
+	var isAdmin bool
 	if slices.Contains(s.admins, int64(vkUser.ID)) {
 		isAdmin = true
 	}
@@ -418,6 +418,10 @@ type vkAuthResponse struct {
 	AccessToken string `json:"access_token"`
 }
 
+var ErrUnexpectedVKStatusCode = errors.New("unexpected vk status code")
+
+const vkTimeout = 10 * time.Second
+
 func (s *Server) fetchVKToken(creds types.AuthRequest) (string, error) {
 	data := url.Values{}
 	data.Set("grant_type", "authorization_code")
@@ -429,10 +433,10 @@ func (s *Server) fetchVKToken(creds types.AuthRequest) (string, error) {
 	data.Set("redirect_uri", creds.RedirectURI)
 
 	client := &http.Client{
-		Timeout: 10 * time.Second,
+		Timeout: vkTimeout,
 	}
 
-	resp, err := client.PostForm("https://id.vk.com/oauth2/auth", data)
+	resp, err := client.PostForm("https://id.vk.com/oauth2/auth", data) //nolint:noctx
 	if err != nil {
 		return "", fmt.Errorf("failed to send request: %w", err)
 	}
@@ -440,7 +444,7 @@ func (s *Server) fetchVKToken(creds types.AuthRequest) (string, error) {
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
-		return "", fmt.Errorf("unexpected status code: %d", resp.StatusCode)
+		return "", fmt.Errorf("code: %d, error: %w", resp.StatusCode, ErrUnexpectedVKStatusCode)
 	}
 
 	var vkResp vkAuthResponse

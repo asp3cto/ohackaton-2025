@@ -79,7 +79,7 @@ func main() {
 
 	j := jwt.NewHMACBuilder(issuer, cfg.JWTSecret)
 
-	sum := summarize.NewOpenAIClient(cfg.OpenAIAPIKey, cfg.OpenAIBaseURL)
+	sum := summarize.NewOpenAIClient(cfg.OpenAIAPIKey, cfg.OpenAIBaseURL, cfg.OpenAIModel)
 
 	s := server.New(db, imgClient, e, j, sum, cfg.DemoMode, cfg.Admins)
 	s.Setup()
