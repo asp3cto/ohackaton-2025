@@ -18,6 +18,10 @@ COPY --from=deps /app/node_modules ./node_modules
 # Copy source code
 COPY . .
 
+# Set API_BASE for build time
+ARG API_BASE=http://localhost:8080
+ENV API_BASE=${API_BASE}
+
 # Build the application
 RUN npm run build
 
