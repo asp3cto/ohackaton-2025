@@ -43,6 +43,8 @@ func New(
 	}
 }
 
+const maxAge = 86400
+
 func (s *Server) Setup() {
 	s.HideBanner = true
 	s.HidePort = true
@@ -57,7 +59,7 @@ func (s *Server) Setup() {
 		AllowMethods:     []string{echo.GET, echo.POST, echo.PUT, echo.DELETE, echo.PATCH, echo.OPTIONS},
 		AllowHeaders:     []string{echo.HeaderOrigin, echo.HeaderContentType, echo.HeaderAccept, echo.HeaderAuthorization},
 		AllowCredentials: true,
-		MaxAge:           86400,
+		MaxAge:           maxAge,
 	}))
 
 	s.Pre(middleware.RemoveTrailingSlash())
