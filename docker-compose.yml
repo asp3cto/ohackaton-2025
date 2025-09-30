@@ -140,6 +140,46 @@ services:
       - hotel_network
     restart: "no"
 
+  image-uploader:
+    image: minio/mc:latest
+    container_name: hotel_recommendations_image_uploader
+    volumes:
+      - ./assets/img:/images
+    environment:
+      MINIO_ENDPOINT: ${MINIO_ENDPOINT}
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      MINIO_BUCKET: ${MINIO_BUCKET}
+    depends_on:
+      minio:
+        condition: service_healthy
+    networks:
+      - hotel_network
+    restart: "no"
+    entrypoint: >
+      /bin/sh -c "
+      echo 'Начинаем загрузку изображений в MinIO...';
+      echo 'Endpoint: minio:9000';
+      echo 'Bucket: ${MINIO_BUCKET}';
+      echo 'Images directory: /images';
+      
+      mc alias set minio http://minio:9000 ${MINIO_ROOT_USER} ${MINIO_ROOT_PASSWORD};
+      mc mb minio/${MINIO_BUCKET} --ignore-existing;
+      
+      echo 'Загружаем изображения...';
+      for file in /images/*.{jpg,jpeg,png,gif,webp}; do
+        if [ -f \"$$file\" ]; then
+          filename=$$(basename \"$$file\");
+          echo \"Загружаем: $$filename\";
+          mc cp \"$$file\" \"minio/${MINIO_BUCKET}/$$filename\";
+        fi;
+      done;
+      
+      echo 'Загрузка завершена!';
+      echo 'Список файлов в бакете:';
+      mc ls minio/${MINIO_BUCKET};
+      "
+
 volumes:
   postgres_data:
   minio_data:
