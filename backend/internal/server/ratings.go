@@ -10,6 +10,7 @@ import (
 
 	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/database/sqlc"
 	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/server/types"
+	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/summarize"
 )
 
 func (s *Server) HotelRatings(c echo.Context) error {
@@ -68,6 +69,8 @@ func (s *Server) HotelRatings(c echo.Context) error {
 		return echo.ErrBadRequest
 	}
 
+	var resp types.RatingsResponse
+
 	ratings, err := s.db.GetRatingsForHotelByBanStatus(ctx,
 		sqlc.GetRatingsForHotelByBanStatusParams{
 			CurrentUserID: userID,
@@ -98,6 +101,28 @@ func (s *Server) HotelRatings(c echo.Context) error {
 		})
 	}
 
+	friendsRatings := make([]summarize.RatingInfo, 0, len(ratings))
+	for _, rating := range ratings {
+		if rating.IsFriend {
+			friendsRatings = append(friendsRatings, summarize.RatingInfo{
+				Rating:  rating.Rating,
+				Comment: rating.ReviewText,
+			})
+		}
+	}
+
+	if len(friendsRatings) > 1 {
+		summary, err := s.sum.Summarize(ctx, friendsRatings)
+		if err != nil {
+			c.Logger().Error("summarizing ratings", slog.Any("error", err))
+			// we don't return error to user if summarization fails
+		}
+
+		resp.Summarization = summary
+	}
+
+	resp.Ratings = res
+
 	return c.JSON(http.StatusOK, res)
 }
 
@@ -115,6 +140,26 @@ func (s *Server) BanRating(c echo.Context) error {
 	err = s.db.BanRating(c.Request().Context(), id)
 	if err != nil {
 		c.Logger().Error("banning rating in db", err)
+		return echo.ErrInternalServerError
+	}
+
+	return c.NoContent(http.StatusOK)
+}
+
+func (s *Server) UnbanRating(c echo.Context) error {
+	idParam := c.Param("id")
+	if idParam == "" {
+		return echo.ErrBadRequest
+	}
+
+	id, err := strconv.Atoi(idParam)
+	if err != nil {
+		return echo.ErrBadRequest
+	}
+
+	err = s.db.UnbanRating(c.Request().Context(), id)
+	if err != nil {
+		c.Logger().Error("unbanning rating in db", err)
 		return echo.ErrInternalServerError
 	}
 

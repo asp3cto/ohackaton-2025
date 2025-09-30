@@ -45,6 +45,11 @@ UPDATE ratings
 SET banned = true
 WHERE id = @rating_id;
 
+-- name: UnbanRating :exec
+UPDATE ratings
+SET banned = false
+WHERE id = @rating_id;
+
 -- name: CreateRating :one
 INSERT INTO ratings (user_id, hotel_id, rating, review_text, created_at, banned)
 VALUES (@user_id, @hotel_id, @rating, @review_text, @created_at, false)

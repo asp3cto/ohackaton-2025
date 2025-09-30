@@ -210,3 +210,14 @@ func (q *Queries) RatingExists(ctx context.Context, arg RatingExistsParams) (boo
 	err := row.Scan(&exists)
 	return exists, err
 }
+
+const unbanRating = `-- name: UnbanRating :exec
+UPDATE ratings
+SET banned = false
+WHERE id = $1
+`
+
+func (q *Queries) UnbanRating(ctx context.Context, ratingID int) error {
+	_, err := q.db.Exec(ctx, unbanRating, ratingID)
+	return err
+}

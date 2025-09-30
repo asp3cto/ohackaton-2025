@@ -11,6 +11,7 @@ import (
 	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/database"
 	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/images"
 	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/jwt"
+	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/summarize"
 )
 
 type Server struct {
@@ -19,6 +20,7 @@ type Server struct {
 	img images.API
 	e   crypto.Encryptor
 	j   jwt.Builder
+	sum summarize.Summarizer
 
 	demo   bool
 	admins []int64
@@ -26,7 +28,7 @@ type Server struct {
 
 func New(
 	db database.Database, imgClient images.API,
-	e crypto.Encryptor, j jwt.Builder,
+	e crypto.Encryptor, j jwt.Builder, sum summarize.Summarizer,
 	demo bool, admins []int64,
 ) *Server {
 	return &Server{
@@ -37,6 +39,7 @@ func New(
 		j:      j,
 		demo:   demo,
 		admins: admins,
+		sum:    sum,
 	}
 }
 
@@ -71,6 +74,7 @@ func (s *Server) Setup() {
 	ratings := api.Group("/ratings", s.AuthMiddleware)
 	ratings.GET("", s.HotelRatings)
 	ratings.POST("/:id/ban", s.BanRating, s.AdminMiddleware)
+	ratings.POST("/:id/unban", s.UnbanRating, s.AdminMiddleware)
 	ratings.POST("", s.CreateRating)
 }
 

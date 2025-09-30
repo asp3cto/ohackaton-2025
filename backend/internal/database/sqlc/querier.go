@@ -26,6 +26,7 @@ type Querier interface {
 	Hotels(ctx context.Context, userID int) ([]HotelsRow, error)
 	RandomHotelIDs(ctx context.Context) ([]int, error)
 	RatingExists(ctx context.Context, arg RatingExistsParams) (bool, error)
+	UnbanRating(ctx context.Context, ratingID int) error
 	UpdateVKCreds(ctx context.Context, arg UpdateVKCredsParams) error
 	UserExistsByVKID(ctx context.Context, vkID int64) (bool, error)
 	UserIDByVKID(ctx context.Context, vkID int64) (int, error)

@@ -338,6 +338,32 @@ paths:
       tags:
         - Ratings
 
+  /ratings/{id}/unban:
+    post:
+      summary: Unban a rating
+      description: Unban a specific rating by its ID (requires admin privileges)
+      operationId: unbanRating
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Rating ID to unban
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+      responses:
+        '200':
+          description: Rating unbanned successfully
+        '400':
+          description: Bad request - invalid rating ID
+        '500':
+          description: Internal server error
+      tags:
+        - Ratings
+
 components:
   securitySchemes:
     cookieAuth:

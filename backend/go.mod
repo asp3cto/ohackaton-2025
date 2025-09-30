@@ -10,6 +10,7 @@ require (
 	github.com/labstack/echo/v4 v4.13.4
 	github.com/labstack/gommon v0.4.2
 	github.com/minio/minio-go/v7 v7.0.95
+	github.com/sashabaranov/go-openai v1.41.2
 )
 
 require (

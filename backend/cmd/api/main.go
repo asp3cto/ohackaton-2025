@@ -20,6 +20,7 @@ import (
 	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/jwt"
 	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/recomms"
 	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/server"
+	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/summarize"
 )
 
 const (
@@ -78,7 +79,9 @@ func main() {
 
 	j := jwt.NewHMACBuilder(issuer, cfg.JWTSecret)
 
-	s := server.New(db, imgClient, e, j, cfg.DemoMode, cfg.Admins)
+	sum := summarize.NewOpenAIClient(cfg.OpenAIAPIKey, cfg.OpenAIBaseURL)
+
+	s := server.New(db, imgClient, e, j, sum, cfg.DemoMode, cfg.Admins)
 	s.Setup()
 
 	go func() {

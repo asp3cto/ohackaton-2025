@@ -25,9 +25,9 @@ func NewScheduler(interval int, logger *slog.Logger, db database.Database) *Sche
 }
 
 const (
-	maxLimit   = 10
-	maxDepth   = 3
-	baseWeigth = 0.7
+	MaxLimit   = 10
+	MaxDepth   = 3
+	BaseWeigth = 0.7
 )
 
 func (s *Scheduler) Run(ctx context.Context) error {
@@ -40,7 +40,7 @@ func (s *Scheduler) Run(ctx context.Context) error {
 		case <-ctx.Done():
 			return nil
 		case <-t.C:
-			err := s.UpdateRecomms(ctx, maxLimit, maxDepth, baseWeigth)
+			err := s.UpdateRecomms(ctx, MaxLimit, MaxDepth, BaseWeigth)
 			if err != nil {
 				s.logger.ErrorContext(ctx, "updating recommendations", slog.Any("error", err))
 			}

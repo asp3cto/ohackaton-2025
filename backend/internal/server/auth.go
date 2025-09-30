@@ -3,10 +3,12 @@ package server
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"log/slog"
 	"math/rand"
 	"net/http"
+	"os"
 	"slices"
 	"strconv"
 	"time"
@@ -17,6 +19,7 @@ import (
 	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/crypto"
 	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/database/sqlc"
 	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/jwt"
+	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/recomms"
 	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/server/types"
 )
 
@@ -85,6 +88,12 @@ func (s *Server) Login(c echo.Context) error {
 				c.Logger().Error("creating demo data", slog.Any("error", err))
 				return echo.ErrInternalServerError
 			}
+		} else {
+			err = s.importContacts(ctx, c, vk, userID)
+			if err != nil {
+				c.Logger().Error("importing contacts", slog.Any("error", err))
+				return echo.ErrInternalServerError
+			}
 		}
 	case err != nil:
 		c.Logger().Error("checking user in db", slog.Any("error", err))
@@ -99,6 +108,17 @@ func (s *Server) Login(c echo.Context) error {
 			c.Logger().Error("updating vk creds in db", slog.Any("error", err))
 			return echo.ErrInternalServerError
 		}
+	}
+
+	err = s.db.CalculateUserRecommendations(ctx, sqlc.CalculateUserRecommendationsParams{
+		UserID:     userID,
+		MaxDepth:   recomms.MaxDepth,
+		BaseWeight: recomms.BaseWeigth,
+		MaxLimit:   recomms.MaxLimit,
+	})
+	if err != nil {
+		c.Logger().Error("calculating user recommendations", slog.Any("error", err))
+		return echo.ErrInternalServerError
 	}
 
 	// for simplicity, we ignore refreshing vk token, just make jwt with the same expiration time
@@ -134,12 +154,30 @@ func (s *Server) Login(c echo.Context) error {
 	})
 }
 
+type demoRating struct {
+	Rating  int    `json:"rating"`
+	Comment string `json:"comment"`
+}
+
 func (s *Server) createDemoData(ctx context.Context, c echo.Context, vk *vkapi.VK, userID int) error {
 	friends, err := vk.FriendsGetFields(vkapi.Params{
 		"fields": "photo_200_orig",
 	})
 	if err != nil {
 		c.Logger().Error("getting friends from vk", slog.Any("error", err))
+		return err
+	}
+
+	demoRatings, err := os.ReadFile("./demo_ratings.json")
+	if err != nil {
+		c.Logger().Error("reading demo ratings file", slog.Any("error", err))
+		return err
+	}
+
+	var demoRatingsList []demoRating
+	err = json.Unmarshal(demoRatings, &demoRatingsList)
+	if err != nil {
+		c.Logger().Error("unmarshalling demo ratings", slog.Any("error", err))
 		return err
 	}
 
@@ -186,11 +224,13 @@ func (s *Server) createDemoData(ctx context.Context, c echo.Context, vk *vkapi.V
 				break
 			}
 
+			ratingIndex := rand.Intn(len(demoRatingsList)) //nolint:gosec
+
 			_, err = s.db.CreateRating(ctx, sqlc.CreateRatingParams{
 				UserID:     createdFriendID,
 				HotelID:    hotelID,
-				Rating:     rand.Intn(5) + 1, //nolint:gosec,mnd
-				ReviewText: "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+				Rating:     demoRatingsList[ratingIndex].Rating,
+				ReviewText: demoRatingsList[ratingIndex].Comment,
 				CreatedAt:  time.Now(),
 			})
 			if err != nil {
@@ -219,6 +259,44 @@ func (s *Server) createDemoData(ctx context.Context, c echo.Context, vk *vkapi.V
 		"demo mode: created user with friends",
 		slog.Int("user_id", userID), slog.Int("friends_count", count),
 	)
+
+	return nil
+}
+
+func (s *Server) importContacts(ctx context.Context, c echo.Context, vk *vkapi.VK, userID int) error {
+	friends, err := vk.FriendsGet(vkapi.Params{})
+	if err != nil {
+		c.Logger().Error("getting friends from vk", slog.Any("error", err))
+		return err
+	}
+
+	for _, f := range friends.Items {
+		exists, err := s.db.UserExistsByVKID(ctx, int64(f))
+		if err != nil {
+			c.Logger().Error("checking friend in db", slog.Any("error", err))
+			return err
+		}
+
+		if !exists {
+			continue
+		}
+
+		friendID, err := s.db.UserIDByVKID(ctx, int64(f))
+		if err != nil {
+			c.Logger().Error("getting friend id from db", slog.Any("error", err))
+			return err
+		}
+
+		err = s.db.CreateFriendship(ctx, sqlc.CreateFriendshipParams{
+			UserID:    userID,
+			FriendID:  friendID,
+			CreatedAt: time.Now(),
+		})
+		if err != nil {
+			c.Logger().Error("creating friendship in db", slog.Any("error", err))
+			return err
+		}
+	}
 
 	return nil
 }

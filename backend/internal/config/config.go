@@ -17,4 +17,7 @@ type Config struct {
 
 	DemoMode bool    `env:"DEMO_MODE,default=false"`
 	Admins   []int64 `env:"ADMINS,separator=;,required=true"`
+
+	OpenAIAPIKey  string `env:"OPENAI_API_KEY,required=true"`
+	OpenAIBaseURL string `env:"OPENAI_API_URL,required=true"`
 }
