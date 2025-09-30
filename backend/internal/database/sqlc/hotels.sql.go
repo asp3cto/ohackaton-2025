@@ -327,3 +327,27 @@ func (q *Queries) Hotels(ctx context.Context, userID int) ([]HotelsRow, error) {
 	}
 	return items, nil
 }
+
+const randomHotelIDs = `-- name: RandomHotelIDs :many
+SELECT id FROM hotels ORDER BY random()
+`
+
+func (q *Queries) RandomHotelIDs(ctx context.Context) ([]int, error) {
+	rows, err := q.db.Query(ctx, randomHotelIDs)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []int
+	for rows.Next() {
+		var id int
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		items = append(items, id)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}

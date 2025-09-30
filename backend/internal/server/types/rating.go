@@ -13,7 +13,8 @@ type RatingResponse struct {
 
 type RatingUserInfo struct {
 	ID        int    `json:"id"`
-	Username  string `json:"username"`
+	FirstName string `json:"first_name"`
+	LastName  string `json:"last_name"`
 	IsFriend  bool   `json:"is_friend"`
 	AvatarUrl string `json:"avatar_url"`
 }

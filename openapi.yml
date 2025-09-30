@@ -16,12 +16,66 @@ paths:
       tags:
         - Health
 
+  /auth/login:
+    post:
+      summary: Login with VK access token
+      description: Authenticate user with VK access token and receive JWT cookie
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthRequest'
+      responses:
+        '200':
+          description: Successfully authenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+          headers:
+            Set-Cookie:
+              description: JWT authentication cookie
+              schema:
+                type: string
+                example: jwt=<token>; Path=/; HttpOnly; SameSite=Lax
+        '400':
+          description: Bad request - missing or invalid access token
+        '401':
+          description: Unauthorized - invalid VK access token
+        '500':
+          description: Internal server error
+      tags:
+        - Auth
+
+  /auth/logout:
+    post:
+      summary: Logout user
+      description: Clear JWT authentication cookie
+      operationId: logout
+      responses:
+        '200':
+          description: Successfully logged out
+          headers:
+            Set-Cookie:
+              description: Cleared JWT cookie
+              schema:
+                type: string
+                example: jwt=; Path=/; HttpOnly; SameSite=Lax; Expires=<past-date>
+      tags:
+        - Auth
+
   /hotels:
     get:
       summary: Get all hotels
       description: Retrieve a list of all hotels with ratings and pricing information
       operationId: getHotels
+      security:
+        - cookieAuth: []
       responses:
+        '401':
+          description: Unauthorized - authentication required
         '200':
           description: Successful response with list of hotels
           content:
@@ -39,8 +93,10 @@ paths:
 
     post:
       summary: Create a new hotel
-      description: Create a new hotel with basic information
+      description: Create a new hotel with basic information (requires admin privileges)
       operationId: createHotel
+      security:
+        - cookieAuth: []
       requestBody:
         required: true
         content:
@@ -66,6 +122,8 @@ paths:
       summary: Get hotel by ID
       description: Retrieve a specific hotel by its ID
       operationId: getHotelById
+      security:
+        - cookieAuth: []
       parameters:
         - name: id
           in: path
@@ -93,8 +151,10 @@ paths:
 
     delete:
       summary: Delete hotel
-      description: Delete a hotel by its ID
+      description: Delete a hotel by its ID (requires admin privileges)
       operationId: deleteHotel
+      security:
+        - cookieAuth: []
       parameters:
         - name: id
           in: path
@@ -148,8 +208,10 @@ paths:
 
     post:
       summary: Upload hotel image
-      description: Upload an image for a specific hotel
+      description: Upload an image for a specific hotel (requires admin privileges)
       operationId: uploadHotelImage
+      security:
+        - cookieAuth: []
       parameters:
         - name: id
           in: path
@@ -188,6 +250,8 @@ paths:
       summary: Get ratings
       description: Retrieve ratings. If hotel_id is provided, returns ratings for that hotel. If not provided, returns all ratings. Use banned parameter to filter banned/unbanned ratings.
       operationId: getHotelRatings
+      security:
+        - cookieAuth: []
       parameters:
         - name: hotel_id
           in: query
@@ -224,6 +288,8 @@ paths:
       summary: Create a new rating
       description: Create a new rating for a hotel
       operationId: createRating
+      security:
+        - cookieAuth: []
       requestBody:
         required: true
         content:
@@ -249,8 +315,10 @@ paths:
   /ratings/{id}/ban:
     post:
       summary: Ban a rating
-      description: Ban a specific rating by its ID
+      description: Ban a specific rating by its ID (requires admin privileges)
       operationId: banRating
+      security:
+        - cookieAuth: []
       parameters:
         - name: id
           in: path
@@ -271,7 +339,55 @@ paths:
         - Ratings
 
 components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: jwt
+      description: JWT token stored in HttpOnly cookie
+
   schemas:
+    AuthRequest:
+      type: object
+      properties:
+        access_token:
+          type: string
+          description: VK access token for authentication
+          example: "vk1.a.xxxxx"
+      required:
+        - access_token
+
+    AuthResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+          description: User ID
+          example: 1
+        first_name:
+          type: string
+          description: User's first name
+          example: "John"
+        last_name:
+          type: string
+          description: User's last name
+          example: "Doe"
+        avatar_url:
+          type: string
+          description: URL to user's avatar
+          example: "https://example.com/avatars/john_doe.jpg"
+        is_admin:
+          type: boolean
+          description: Whether the user has admin privileges
+          example: false
+      required:
+        - id
+        - first_name
+        - last_name
+        - avatar_url
+        - is_admin
+
     HotelResponse:
       type: object
       properties:
@@ -415,10 +531,14 @@ components:
           format: int32
           description: User ID
           example: 1
-        username:
+        first_name:
           type: string
-          description: Username
-          example: "john_doe"
+          description: User's first name
+          example: "John"
+        last_name:
+          type: string
+          description: User's last name
+          example: "Doe"
         is_friend:
           type: boolean
           description: Whether the user is a friend
@@ -426,10 +546,11 @@ components:
         avatar_url:
           type: string
           description: URL to user's avatar
-          example: "coming soon"
+          example: "https://example.com/avatars/john_doe.jpg"
       required:
         - id
-        - username
+        - first_name
+        - last_name
         - is_friend
         - avatar_url
 
@@ -481,6 +602,8 @@ components:
 tags:
   - name: Health
     description: Health check operations
+  - name: Auth
+    description: Authentication operations
   - name: Hotels
     description: Hotel management operations
   - name: Images

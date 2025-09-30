@@ -10,6 +10,13 @@ import (
 	"github.com/minio/minio-go/v7/pkg/credentials"
 )
 
+type API interface {
+	ByHotelID(ctx context.Context, id int) (io.ReadCloser, error)
+	Upload(ctx context.Context, id int, r io.Reader) error
+}
+
+var _ API = (*Client)(nil)
+
 type Client struct {
 	m      *minio.Client
 	bucket string

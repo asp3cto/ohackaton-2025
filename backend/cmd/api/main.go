@@ -14,13 +14,18 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/config"
+	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/crypto"
 	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/database"
 	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/images"
+	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/jwt"
 	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/recomms"
 	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/server"
 )
 
-const shutdownTimeout = 5 * time.Second
+const (
+	shutdownTimeout = 5 * time.Second
+	issuer          = "gofer-kupil-goban"
+)
 
 func main() {
 	ctx, cancel := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
@@ -65,7 +70,15 @@ func main() {
 		os.Exit(1)
 	}
 
-	s := server.New(db, imgClient)
+	e, err := crypto.NewGCMEncryptor(cfg.VKTokenSecret)
+	if err != nil {
+		l.Error("create encryptor", slog.Any("error", err))
+		os.Exit(1)
+	}
+
+	j := jwt.NewHMACBuilder(issuer, cfg.JWTSecret)
+
+	s := server.New(db, imgClient, e, j, cfg.DemoMode, cfg.Admins)
 	s.Setup()
 
 	go func() {

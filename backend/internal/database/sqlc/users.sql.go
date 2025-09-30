@@ -7,27 +7,89 @@ package sqlc
 
 import (
 	"context"
+	"time"
 )
 
+const createMockUser = `-- name: CreateMockUser :exec
+INSERT INTO users (first_name, last_name, created_at, vk_id, avatar_url) VALUES ($1, $2, $3, $4, $5)
+`
+
+type CreateMockUserParams struct {
+	FirstName string    `json:"first_name"`
+	LastName  string    `json:"last_name"`
+	CreatedAt time.Time `json:"created_at"`
+	VkID      int64     `json:"vk_id"`
+	AvatarUrl string    `json:"avatar_url"`
+}
+
+func (q *Queries) CreateMockUser(ctx context.Context, arg CreateMockUserParams) error {
+	_, err := q.db.Exec(ctx, createMockUser,
+		arg.FirstName,
+		arg.LastName,
+		arg.CreatedAt,
+		arg.VkID,
+		arg.AvatarUrl,
+	)
+	return err
+}
+
+const createUser = `-- name: CreateUser :one
+INSERT INTO users (first_name, last_name, created_at, vk_id, encrypted_vk_token, nonce, avatar_url)
+VALUES ($1, $2, $3, $4, $5, $6, $7)
+RETURNING id
+`
+
+type CreateUserParams struct {
+	FirstName        string    `json:"first_name"`
+	LastName         string    `json:"last_name"`
+	CreatedAt        time.Time `json:"created_at"`
+	VkID             int64     `json:"vk_id"`
+	EncryptedVkToken []byte    `json:"encrypted_vk_token"`
+	Nonce            []byte    `json:"nonce"`
+	AvatarUrl        string    `json:"avatar_url"`
+}
+
+func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (int, error) {
+	row := q.db.QueryRow(ctx, createUser,
+		arg.FirstName,
+		arg.LastName,
+		arg.CreatedAt,
+		arg.VkID,
+		arg.EncryptedVkToken,
+		arg.Nonce,
+		arg.AvatarUrl,
+	)
+	var id int
+	err := row.Scan(&id)
+	return id, err
+}
+
 const getAllUsers = `-- name: GetAllUsers :many
-SELECT id, username, email, created_at
+SELECT id, first_name, last_name, created_at
 FROM users
 ORDER BY created_at DESC
 `
 
-func (q *Queries) GetAllUsers(ctx context.Context) ([]User, error) {
+type GetAllUsersRow struct {
+	ID        int       `json:"id"`
+	FirstName string    `json:"first_name"`
+	LastName  string    `json:"last_name"`
+	CreatedAt time.Time `json:"created_at"`
+}
+
+func (q *Queries) GetAllUsers(ctx context.Context) ([]GetAllUsersRow, error) {
 	rows, err := q.db.Query(ctx, getAllUsers)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	var items []User
+	var items []GetAllUsersRow
 	for rows.Next() {
-		var i User
+		var i GetAllUsersRow
 		if err := rows.Scan(
 			&i.ID,
-			&i.Username,
-			&i.Email,
+			&i.FirstName,
+			&i.LastName,
 			&i.CreatedAt,
 		); err != nil {
 			return nil, err
@@ -38,4 +100,64 @@ func (q *Queries) GetAllUsers(ctx context.Context) ([]User, error) {
 		return nil, err
 	}
 	return items, nil
+}
+
+const updateVKCreds = `-- name: UpdateVKCreds :exec
+UPDATE users
+SET encrypted_vk_token = $1, nonce = $2
+WHERE id = $3
+`
+
+type UpdateVKCredsParams struct {
+	EncryptedVkToken []byte `json:"encrypted_vk_token"`
+	Nonce            []byte `json:"nonce"`
+	ID               int    `json:"id"`
+}
+
+func (q *Queries) UpdateVKCreds(ctx context.Context, arg UpdateVKCredsParams) error {
+	_, err := q.db.Exec(ctx, updateVKCreds, arg.EncryptedVkToken, arg.Nonce, arg.ID)
+	return err
+}
+
+const userExistsByVKID = `-- name: UserExistsByVKID :one
+SELECT EXISTS(SELECT 1 FROM users WHERE vk_id = $1) AS exists
+`
+
+func (q *Queries) UserExistsByVKID(ctx context.Context, vkID int64) (bool, error) {
+	row := q.db.QueryRow(ctx, userExistsByVKID, vkID)
+	var exists bool
+	err := row.Scan(&exists)
+	return exists, err
+}
+
+const userIDByVKID = `-- name: UserIDByVKID :one
+SELECT id
+FROM users
+WHERE vk_id = $1
+`
+
+func (q *Queries) UserIDByVKID(ctx context.Context, vkID int64) (int, error) {
+	row := q.db.QueryRow(ctx, userIDByVKID, vkID)
+	var id int
+	err := row.Scan(&id)
+	return id, err
+}
+
+const vKCredsByUserID = `-- name: VKCredsByUserID :one
+SELECT vk_id, encrypted_vk_token, nonce
+FROM users
+WHERE id = $1
+`
+
+type VKCredsByUserIDRow struct {
+	VkID             int64  `json:"vk_id"`
+	EncryptedVkToken []byte `json:"encrypted_vk_token"`
+	Nonce            []byte `json:"nonce"`
+}
+
+func (q *Queries) VKCredsByUserID(ctx context.Context, id int) (VKCredsByUserIDRow, error) {
+	row := q.db.QueryRow(ctx, vKCredsByUserID, id)
+	var i VKCredsByUserIDRow
+	err := row.Scan(&i.VkID, &i.EncryptedVkToken, &i.Nonce)
+	return i, err
 }

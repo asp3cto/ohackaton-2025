@@ -9,19 +9,26 @@ import (
 	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/database/sqlc"
 )
 
-type Database struct {
+type Database interface {
+	sqlc.Querier
+	ExecTx(ctx context.Context, fn func(sqlc.Querier) error) error
+}
+
+var _ Database = (*PGDatabase)(nil)
+
+type PGDatabase struct {
 	*sqlc.Queries
 	pool *pgxpool.Pool
 }
 
-func New(pool *pgxpool.Pool) *Database {
-	return &Database{
+func New(pool *pgxpool.Pool) *PGDatabase {
+	return &PGDatabase{
 		pool:    pool,
 		Queries: sqlc.New(pool),
 	}
 }
 
-func (db *Database) ExecTx(ctx context.Context, fn func(*sqlc.Queries) error) error {
+func (db *PGDatabase) ExecTx(ctx context.Context, fn func(sqlc.Querier) error) error {
 	tx, err := db.pool.Begin(ctx)
 	if err != nil {
 		return err

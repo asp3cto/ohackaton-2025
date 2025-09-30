@@ -15,6 +15,9 @@ FROM hotels h
 GROUP BY h.id, h.name, h.description, h.location, h.created_at, h.daily_price, gr.weighted_rating, gr.friend_count
 ORDER BY friends_rating DESC, overall_rating DESC, h.name;
 
+-- name: RandomHotelIDs :many
+SELECT id FROM hotels ORDER BY random();
+
 -- name: HotelByID :one
 SELECT
     h.id,

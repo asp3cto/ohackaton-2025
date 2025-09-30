@@ -1,0 +1,6 @@
+-- +goose Up
+ALTER TABLE users
+ADD COLUMN vk_id BIGINT UNIQUE NOT NULL,
+ADD COLUMN encrypted_vk_token BYTEA,
+ADD COLUMN nonce BYTEA,
+ADD COLUMN avatar_url TEXT NOT NULL DEFAULT '';

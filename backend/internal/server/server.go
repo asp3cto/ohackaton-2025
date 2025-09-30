@@ -7,21 +7,36 @@ import (
 	"github.com/labstack/echo/v4"
 	"github.com/labstack/echo/v4/middleware"
 
+	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/crypto"
 	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/database"
 	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/images"
+	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/jwt"
 )
 
 type Server struct {
 	*echo.Echo
-	db  *database.Database
-	img *images.Client
+	db  database.Database
+	img images.API
+	e   crypto.Encryptor
+	j   jwt.Builder
+
+	demo   bool
+	admins []int64
 }
 
-func New(db *database.Database, imgClient *images.Client) *Server {
+func New(
+	db database.Database, imgClient images.API,
+	e crypto.Encryptor, j jwt.Builder,
+	demo bool, admins []int64,
+) *Server {
 	return &Server{
-		Echo: echo.New(),
-		db:   db,
-		img:  imgClient,
+		Echo:   echo.New(),
+		db:     db,
+		img:    imgClient,
+		e:      e,
+		j:      j,
+		demo:   demo,
+		admins: admins,
 	}
 }
 
@@ -40,18 +55,22 @@ func (s *Server) Setup() {
 		return c.NoContent(http.StatusOK)
 	})
 
+	auth := api.Group("/auth")
+	auth.POST("/login", s.Login)
+	auth.POST("/logout", s.Logout)
+
 	// TODO: use auth
-	hotels := api.Group("/hotels")
+	hotels := api.Group("/hotels", s.AuthMiddleware)
 	hotels.GET("", s.Hotels)
 	hotels.GET("/:id", s.Hotel)
 	hotels.GET("/:id/img", s.HotelImage)
-	hotels.POST("", s.CreateHotel)
-	hotels.POST("/:id/img", s.UploadHotelImage)
-	hotels.DELETE("/:id", s.DeleteHotel)
+	hotels.POST("", s.CreateHotel, s.AdminMiddleware)
+	hotels.POST("/:id/img", s.UploadHotelImage, s.AdminMiddleware)
+	hotels.DELETE("/:id", s.DeleteHotel, s.AdminMiddleware)
 
-	ratings := api.Group("/ratings")
+	ratings := api.Group("/ratings", s.AuthMiddleware)
 	ratings.GET("", s.HotelRatings)
-	ratings.POST("/:id/ban", s.BanRating)
+	ratings.POST("/:id/ban", s.BanRating, s.AdminMiddleware)
 	ratings.POST("", s.CreateRating)
 }
 

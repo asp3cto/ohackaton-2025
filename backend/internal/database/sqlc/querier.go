@@ -11,17 +11,25 @@ import (
 type Querier interface {
 	BanRating(ctx context.Context, ratingID int) error
 	CalculateUserRecommendations(ctx context.Context, arg CalculateUserRecommendationsParams) error
+	CreateFriendship(ctx context.Context, arg CreateFriendshipParams) error
 	CreateHotel(ctx context.Context, arg CreateHotelParams) (int, error)
+	CreateMockUser(ctx context.Context, arg CreateMockUserParams) error
 	CreateRating(ctx context.Context, arg CreateRatingParams) (int, error)
+	CreateUser(ctx context.Context, arg CreateUserParams) (int, error)
 	DeleteHotel(ctx context.Context, hotelID int) error
 	GetAllRatingsByBanStatus(ctx context.Context, arg GetAllRatingsByBanStatusParams) ([]GetAllRatingsByBanStatusRow, error)
-	GetAllUsers(ctx context.Context) ([]User, error)
+	GetAllUsers(ctx context.Context) ([]GetAllUsersRow, error)
 	GetRatingsForHotelByBanStatus(ctx context.Context, arg GetRatingsForHotelByBanStatusParams) ([]GetRatingsForHotelByBanStatusRow, error)
 	GetUserRecommendations(ctx context.Context, arg GetUserRecommendationsParams) ([]GetUserRecommendationsRow, error)
 	GetUserRecommendationsByRating(ctx context.Context, arg GetUserRecommendationsByRatingParams) ([]GetUserRecommendationsByRatingRow, error)
 	HotelByID(ctx context.Context, arg HotelByIDParams) (HotelByIDRow, error)
 	Hotels(ctx context.Context, userID int) ([]HotelsRow, error)
+	RandomHotelIDs(ctx context.Context) ([]int, error)
 	RatingExists(ctx context.Context, arg RatingExistsParams) (bool, error)
+	UpdateVKCreds(ctx context.Context, arg UpdateVKCredsParams) error
+	UserExistsByVKID(ctx context.Context, vkID int64) (bool, error)
+	UserIDByVKID(ctx context.Context, vkID int64) (int, error)
+	VKCredsByUserID(ctx context.Context, id int) (VKCredsByUserIDRow, error)
 }
 
 var _ Querier = (*Queries)(nil)

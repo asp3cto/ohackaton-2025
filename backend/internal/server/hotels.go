@@ -15,11 +15,16 @@ import (
 	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/server/types"
 )
 
-// TODO: replace with real auth.
-const mockUserID = 1
+// const mockUserID = 1
 
 func (s *Server) Hotels(c echo.Context) error {
-	hotels, err := s.db.Hotels(c.Request().Context(), mockUserID)
+	userID, ok := c.Get("user_id").(int)
+	if !ok {
+		c.Logger().Error("could not get user_id from context")
+		return echo.ErrInternalServerError
+	}
+
+	hotels, err := s.db.Hotels(c.Request().Context(), userID)
 	if err != nil {
 		c.Logger().Error("selecting hotels from db", slog.Any("error", err))
 		return echo.ErrInternalServerError
@@ -47,6 +52,12 @@ func (s *Server) Hotels(c echo.Context) error {
 }
 
 func (s *Server) Hotel(c echo.Context) error {
+	userID, ok := c.Get("user_id").(int)
+	if !ok {
+		c.Logger().Error("could not get user_id from context")
+		return echo.ErrInternalServerError
+	}
+
 	idParam := c.Param("id")
 	if idParam == "" {
 		return echo.ErrBadRequest
@@ -58,7 +69,7 @@ func (s *Server) Hotel(c echo.Context) error {
 	}
 
 	hotel, err := s.db.HotelByID(c.Request().Context(), sqlc.HotelByIDParams{
-		UserID:  mockUserID,
+		UserID:  userID,
 		HotelID: id,
 	})
 	if err != nil {

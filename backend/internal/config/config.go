@@ -11,4 +11,10 @@ type Config struct {
 	MinIOID       string `env:"MINIO_ID,required=true"`
 	MinIOKey      string `env:"MINIO_KEY,required=true"`
 	MinIOBucket   string `env:"MINIO_BUCKET,required=true"`
+
+	VKTokenSecret string `env:"VK_TOKEN_SECRET,required=true"`
+	JWTSecret     string `env:"JWT_SECRET,required=true"`
+
+	DemoMode bool    `env:"DEMO_MODE,default=false"`
+	Admins   []int64 `env:"ADMINS,separator=;,required=true"`
 }

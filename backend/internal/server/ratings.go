@@ -14,6 +14,11 @@ import (
 
 func (s *Server) HotelRatings(c echo.Context) error {
 	ctx := c.Request().Context()
+	userID, ok := c.Get("user_id").(int)
+	if !ok {
+		c.Logger().Error("could not get user_id from context")
+		return echo.ErrInternalServerError
+	}
 
 	var getBanned bool
 	getBannedParam := c.QueryParam("banned")
@@ -29,7 +34,7 @@ func (s *Server) HotelRatings(c echo.Context) error {
 	idParam := c.QueryParam("hotel_id")
 	if idParam == "" {
 		ratings, err := s.db.GetAllRatingsByBanStatus(ctx, sqlc.GetAllRatingsByBanStatusParams{
-			CurrentUserID: mockUserID,
+			CurrentUserID: userID,
 			Banned:        getBanned,
 		})
 		if err != nil {
@@ -47,8 +52,9 @@ func (s *Server) HotelRatings(c echo.Context) error {
 				CreatedAt:  rating.CreatedAt,
 				User: types.RatingUserInfo{
 					ID:        rating.UserID,
-					Username:  rating.UserName,
-					AvatarUrl: "coming soon",
+					FirstName: rating.FirstName,
+					LastName:  rating.LastName,
+					AvatarUrl: rating.AvatarUrl,
 					IsFriend:  rating.IsFriend,
 				},
 			})
@@ -64,7 +70,7 @@ func (s *Server) HotelRatings(c echo.Context) error {
 
 	ratings, err := s.db.GetRatingsForHotelByBanStatus(ctx,
 		sqlc.GetRatingsForHotelByBanStatusParams{
-			CurrentUserID: mockUserID,
+			CurrentUserID: userID,
 			HotelID:       id,
 			Banned:        getBanned,
 		},
@@ -83,10 +89,10 @@ func (s *Server) HotelRatings(c echo.Context) error {
 			ReviewText: rating.ReviewText,
 			CreatedAt:  rating.CreatedAt,
 			User: types.RatingUserInfo{
-				ID:       rating.UserID,
-				Username: rating.UserName,
-				// TODO: use VK Avatar
-				AvatarUrl: "coming soon",
+				ID:        rating.UserID,
+				FirstName: rating.FirstName,
+				LastName:  rating.LastName,
+				AvatarUrl: rating.AvatarUrl,
 				IsFriend:  rating.IsFriend,
 			},
 		})
@@ -119,6 +125,11 @@ var ErrRatingAlreadyExists = echo.NewHTTPError(http.StatusConflict, "rating alre
 
 func (s *Server) CreateRating(c echo.Context) error {
 	ctx := c.Request().Context()
+	userID, ok := c.Get("user_id").(int)
+	if !ok {
+		c.Logger().Error("could not get user_id from context")
+		return echo.ErrInternalServerError
+	}
 
 	var req types.CreateRatingRequest
 	if err := c.Bind(&req); err != nil {
@@ -130,7 +141,7 @@ func (s *Server) CreateRating(c echo.Context) error {
 	}
 
 	exists, err := s.db.RatingExists(ctx, sqlc.RatingExistsParams{
-		UserID:  mockUserID,
+		UserID:  userID,
 		HotelID: req.HotelID,
 	})
 	if err != nil {
@@ -143,7 +154,7 @@ func (s *Server) CreateRating(c echo.Context) error {
 	}
 
 	id, err := s.db.CreateRating(ctx, sqlc.CreateRatingParams{
-		UserID:     mockUserID,
+		UserID:     userID,
 		HotelID:    req.HotelID,
 		Rating:     req.Rating,
 		ReviewText: req.ReviewText,

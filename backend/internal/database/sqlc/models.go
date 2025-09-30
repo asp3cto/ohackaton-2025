@@ -49,8 +49,12 @@ type Recommendation struct {
 }
 
 type User struct {
-	ID        int       `json:"id"`
-	Username  string    `json:"username"`
-	Email     string    `json:"email"`
-	CreatedAt time.Time `json:"created_at"`
+	ID               int       `json:"id"`
+	CreatedAt        time.Time `json:"created_at"`
+	FirstName        string    `json:"first_name"`
+	LastName         string    `json:"last_name"`
+	VkID             int64     `json:"vk_id"`
+	EncryptedVkToken []byte    `json:"encrypted_vk_token"`
+	Nonce            []byte    `json:"nonce"`
+	AvatarUrl        string    `json:"avatar_url"`
 }

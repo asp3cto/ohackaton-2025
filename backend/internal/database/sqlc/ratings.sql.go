@@ -56,7 +56,9 @@ SELECT
     r.rating,
     r.review_text,
     r.created_at,
-    u.username as user_name,
+    u.first_name as first_name,
+    u.last_name as last_name,
+    u.avatar_url as avatar_url,
     CASE
         WHEN f.friend_id IS NOT NULL THEN true
         ELSE false
@@ -80,7 +82,9 @@ type GetAllRatingsByBanStatusRow struct {
 	Rating     int       `json:"rating"`
 	ReviewText string    `json:"review_text"`
 	CreatedAt  time.Time `json:"created_at"`
-	UserName   string    `json:"user_name"`
+	FirstName  string    `json:"first_name"`
+	LastName   string    `json:"last_name"`
+	AvatarUrl  string    `json:"avatar_url"`
 	IsFriend   bool      `json:"is_friend"`
 }
 
@@ -100,7 +104,9 @@ func (q *Queries) GetAllRatingsByBanStatus(ctx context.Context, arg GetAllRating
 			&i.Rating,
 			&i.ReviewText,
 			&i.CreatedAt,
-			&i.UserName,
+			&i.FirstName,
+			&i.LastName,
+			&i.AvatarUrl,
 			&i.IsFriend,
 		); err != nil {
 			return nil, err
@@ -121,7 +127,9 @@ SELECT
     r.rating,
     r.review_text,
     r.created_at,
-    u.username as user_name,
+    u.first_name as first_name,
+    u.last_name as last_name,
+    u.avatar_url as avatar_url,
     CASE
         WHEN f.friend_id IS NOT NULL THEN true
         ELSE false
@@ -146,7 +154,9 @@ type GetRatingsForHotelByBanStatusRow struct {
 	Rating     int       `json:"rating"`
 	ReviewText string    `json:"review_text"`
 	CreatedAt  time.Time `json:"created_at"`
-	UserName   string    `json:"user_name"`
+	FirstName  string    `json:"first_name"`
+	LastName   string    `json:"last_name"`
+	AvatarUrl  string    `json:"avatar_url"`
 	IsFriend   bool      `json:"is_friend"`
 }
 
@@ -166,7 +176,9 @@ func (q *Queries) GetRatingsForHotelByBanStatus(ctx context.Context, arg GetRati
 			&i.Rating,
 			&i.ReviewText,
 			&i.CreatedAt,
-			&i.UserName,
+			&i.FirstName,
+			&i.LastName,
+			&i.AvatarUrl,
 			&i.IsFriend,
 		); err != nil {
 			return nil, err

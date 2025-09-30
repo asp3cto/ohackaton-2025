@@ -6,7 +6,9 @@ SELECT
     r.rating,
     r.review_text,
     r.created_at,
-    u.username as user_name,
+    u.first_name as first_name,
+    u.last_name as last_name,
+    u.avatar_url as avatar_url,
     CASE
         WHEN f.friend_id IS NOT NULL THEN true
         ELSE false
@@ -25,7 +27,9 @@ SELECT
     r.rating,
     r.review_text,
     r.created_at,
-    u.username as user_name,
+    u.first_name as first_name,
+    u.last_name as last_name,
+    u.avatar_url as avatar_url,
     CASE
         WHEN f.friend_id IS NOT NULL THEN true
         ELSE false

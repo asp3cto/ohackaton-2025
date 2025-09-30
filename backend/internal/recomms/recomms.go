@@ -13,10 +13,10 @@ import (
 type Scheduler struct {
 	interval int
 	logger   *slog.Logger
-	db       *database.Database
+	db       database.Database
 }
 
-func NewScheduler(interval int, logger *slog.Logger, db *database.Database) *Scheduler {
+func NewScheduler(interval int, logger *slog.Logger, db database.Database) *Scheduler {
 	return &Scheduler{
 		interval: interval,
 		logger:   logger,
