@@ -22,6 +22,8 @@ WORKDIR /app
 
 COPY --from=builder /go/bin/api .
 
+COPY ./backend/demo_ratings.json .
+
 RUN chown appuser:appuser api
 
 USER appuser
