@@ -134,7 +134,7 @@ func (s *Server) HotelRatingsSummary(c echo.Context) error {
 		return echo.ErrInternalServerError
 	}
 
-	friendsRatings := make([]summarize.RatingInfo, 0, len(ratings))
+	friendsRatings := make([]summarize.RatingInfo, len(ratings))
 	for i := range ratings {
 		friendsRatings[i] = summarize.RatingInfo{
 			FriendName: ratings[i].FirstName + " " + ratings[i].LastName,
