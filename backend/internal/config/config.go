@@ -20,5 +20,5 @@ type Config struct {
 
 	OpenAIAPIKey  string `env:"OPENAI_API_KEY,required=true"`
 	OpenAIBaseURL string `env:"OPENAI_API_URL,required=true"`
-	OpenAIModel   string `env:"OPENAI_MODEL"`
+	OpenAIModel   string `env:"OPENAI_MODEL,required=true"`
 }
