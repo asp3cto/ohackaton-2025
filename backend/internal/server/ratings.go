@@ -123,7 +123,7 @@ func (s *Server) HotelRatings(c echo.Context) error {
 
 	resp.Ratings = res
 
-	return c.JSON(http.StatusOK, res)
+	return c.JSON(http.StatusOK, resp)
 }
 
 func (s *Server) BanRating(c echo.Context) error {

@@ -179,6 +179,8 @@ paths:
       summary: Get hotel image
       description: Retrieve the image for a specific hotel
       operationId: getHotelImage
+      security:
+        - cookieAuth: []
       parameters:
         - name: id
           in: path
@@ -198,6 +200,8 @@ paths:
                 format: binary
         '400':
           description: Bad request - invalid hotel ID
+        '401':
+          description: Unauthorized - authentication required
         '404':
           description: Image not found
         '500':
@@ -248,7 +252,7 @@ paths:
   /ratings:
     get:
       summary: Get ratings
-      description: Retrieve ratings. If hotel_id is provided, returns ratings for that hotel. If not provided, returns all ratings. Use banned parameter to filter banned/unbanned ratings.
+      description: Retrieve ratings. If hotel_id is provided, returns ratings for that hotel with optional AI summarization. If not provided, returns all ratings as an array. Use banned parameter to filter banned/unbanned ratings.
       operationId: getHotelRatings
       security:
         - cookieAuth: []
@@ -270,13 +274,17 @@ paths:
             default: false
       responses:
         '200':
-          description: Successful response with list of ratings
+          description: Successful response with ratings. When hotel_id is provided, returns an object with ratings array and optional summarization. When hotel_id is not provided, returns just an array of ratings.
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/RatingResponse'
+                oneOf:
+                  - type: array
+                    items:
+                      $ref: '#/components/schemas/RatingResponse'
+                    description: Response when hotel_id is not provided
+                  - $ref: '#/components/schemas/RatingsResponse'
+                    description: Response when hotel_id is provided
         '400':
           description: Bad request - invalid hotel ID or banned parameter
         '500':
@@ -641,6 +649,21 @@ components:
           example: 1
       required:
         - id
+
+    RatingsResponse:
+      type: object
+      properties:
+        ratings:
+          type: array
+          items:
+            $ref: '#/components/schemas/RatingResponse'
+          description: List of ratings for the hotel
+        summarization:
+          type: string
+          description: AI-generated summary of friends' ratings (only present when there are multiple friend ratings)
+          example: "Your friends generally loved this hotel, with an average rating of 4.5. Most praised the excellent service and central location."
+      required:
+        - ratings
 
     Error:
       type: object
