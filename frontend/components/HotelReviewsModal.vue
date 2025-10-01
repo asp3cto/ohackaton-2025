@@ -140,7 +140,7 @@ defineEmits<{
 }>()
 
 // Composables
-const { getHotelRatings } = useHotelsApi()
+const { getAllHotelRatings } = useHotelsApi()
 const { banRating, unbanRating, handleApiError } = useReviewsApi()
 
 // Reactive state
@@ -163,7 +163,8 @@ const loadReviews = async () => {
     loading.value = true
     error.value = null
 
-    reviews.value = await getHotelRatings(props.hotel.id)
+    reviews.value = await getAllHotelRatings(props.hotel.id)
+    console.log(reviews.value)
   }
   catch (err) {
     error.value = handleApiError(err)

@@ -3,21 +3,6 @@ import { apiCall } from '~/utils/api'
 
 export const useReviewsApi = () => {
   /**
-   * Получить все рейтинги (для админки)
-   */
-  const getAllRatings = async (): Promise<RatingResponse[]> => {
-    try {
-      return await apiCall<RatingResponse[]>('/ratings', {
-        method: 'GET',
-      })
-    }
-    catch (error) {
-      console.error('Error fetching all ratings:', error)
-      throw error
-    }
-  }
-
-  /**
    * Забанить отзыв
    */
   const banRating = async (ratingId: number): Promise<void> => {
@@ -64,7 +49,6 @@ export const useReviewsApi = () => {
   }
 
   return {
-    getAllRatings,
     banRating,
     unbanRating,
     handleApiError,

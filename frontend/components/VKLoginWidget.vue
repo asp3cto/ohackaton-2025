@@ -75,8 +75,9 @@ const redirectToVKAuth = async () => {
     // Вызов метода авторизации
     const res = await VKID.Auth.login()
     // @ts-expect-error res is known type
-    await authStore.handleVKAuthCode(res.code, res.device_id, res.state, codeVerifier, "54185562", window.location.origin)
-  } catch (error) {
+    await authStore.handleVKAuthCode(res.code, res.device_id, res.state, codeVerifier, '54185562', window.location.origin)
+  }
+  catch (error) {
     console.error('VK Auth initialization error:', error)
   }
 }

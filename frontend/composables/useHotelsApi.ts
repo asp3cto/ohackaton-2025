@@ -36,6 +36,41 @@ export const useHotelsApi = () => {
   }
 
   /**
+   * Получить все рейтинги для отеля (включая забаненные) - для админки
+   */
+  const getAllHotelRatings = async (hotelId: number): Promise<RatingResponse[]> => {
+    try {
+      // Получаем незабаненные и забаненные отзывы параллельно
+      const [unbannedRatings, bannedRatings] = await Promise.all([
+        apiCall<RatingResponse[]>('/ratings', {
+          method: 'GET',
+          params: {
+            hotel_id: hotelId,
+            banned: false,
+          },
+        }),
+        apiCall<RatingResponse[]>('/ratings', {
+          method: 'GET',
+          params: {
+            hotel_id: hotelId,
+            banned: true,
+          },
+        }),
+      ])
+
+      // Объединяем результаты
+      return [
+        ...unbannedRatings.map(r => ({ ...r, is_banned: false })),
+        ...bannedRatings.map(r => ({ ...r, is_banned: true })),
+      ]
+    }
+    catch (error) {
+      console.error('Error fetching all hotel ratings:', error)
+      throw error
+    }
+  }
+
+  /**
    * Создать новый рейтинг
    */
   const createRating = async (ratingData: CreateRatingRequest): Promise<CreateRatingResponse> => {
@@ -155,6 +190,7 @@ export const useHotelsApi = () => {
     uploadHotelImage,
     handleApiError,
     getHotelRatings,
+    getAllHotelRatings,
     createRating,
   }
 }

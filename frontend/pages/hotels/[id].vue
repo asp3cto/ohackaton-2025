@@ -12,14 +12,14 @@
       <!-- Главное изображение с саммари отзывов друзей -->
       <div class="relative mb-8">
         <img
-          :src="hotel.image_url"
+          :src="apiBase + hotel.image_url"
           :alt="hotel.name"
           class="w-full h-96 object-cover rounded-xl shadow-lg"
         />
 
         <!-- Облако с саммари отзывов друзей -->
         <div
-          v-if="hotel.friends_rating && hotel.friends_rating > 0"
+          v-if="hotel.friends_rating && hotel.friends_rating > 0 && hotel.summarization"
           class="absolute top-4 right-4 max-w-xs"
         >
           <div class="bg-white rounded-2xl shadow-lg p-4 border-2 border-blue-200 relative">
@@ -34,6 +34,9 @@
             >
               <span class="text-yellow-400">★</span>
               <span class="text-sm font-bold text-gray-900">{{ hotel.friends_rating.toFixed(1) }}</span>
+            </div>
+            <div class="text-sm text-gray-700 leading-relaxed mt-3 italic">
+              "{{ hotel.summarization }}"
             </div>
             <!-- Хвостик облака -->
             <div
@@ -170,6 +173,8 @@ import { useHotelsApi } from '~/composables/useHotelsApi'
 
 const route = useRoute()
 const hotelId = computed(() => Number(route.params.id))
+
+const apiBase = useRuntimeConfig().public.apiBase
 
 const hotel = ref<Hotel | null>(null)
 const reviews = ref<RatingResponse[]>([])

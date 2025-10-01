@@ -27,6 +27,7 @@ export interface HotelResponse {
   friends_rating: number
   price_per_night: number
   image_url: string
+  summarization: string
 }
 
 export interface HotelCreateRequest {
