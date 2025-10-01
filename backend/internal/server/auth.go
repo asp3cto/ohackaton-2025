@@ -373,9 +373,10 @@ func (s *Server) AuthMiddleware(next echo.HandlerFunc) echo.HandlerFunc {
 			return echo.ErrInternalServerError
 		}
 
+		// can cause rate limits
 		vk := vkapi.NewVK(token)
 		_, err = vk.AccountGetProfileInfo(vkapi.Params{})
-		if err != nil {
+		if err != nil && !errors.Is(err, vkapi.ErrTooMany) {
 			c.Logger().Warn("validating vk token", slog.Any("error", err))
 			return echo.ErrUnauthorized
 		}
