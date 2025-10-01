@@ -618,6 +618,11 @@ components:
           format: int32
           description: User ID
           example: 1
+        vk_id:
+          type: integer
+          format: int64
+          description: VK user ID
+          example: 123456789
         first_name:
           type: string
           description: User's first name
@@ -636,6 +641,7 @@ components:
           example: "https://example.com/avatars/john_doe.jpg"
       required:
         - id
+        - vk_id
         - first_name
         - last_name
         - is_friend

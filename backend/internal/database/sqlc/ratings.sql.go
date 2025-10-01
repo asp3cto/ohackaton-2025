@@ -59,6 +59,7 @@ SELECT
     u.first_name as first_name,
     u.last_name as last_name,
     u.avatar_url as avatar_url,
+    u.vk_id as vk_id,
     CASE
         WHEN f.friend_id IS NOT NULL THEN true
         ELSE false
@@ -85,6 +86,7 @@ type GetAllRatingsByBanStatusRow struct {
 	FirstName  string    `json:"first_name"`
 	LastName   string    `json:"last_name"`
 	AvatarUrl  string    `json:"avatar_url"`
+	VkID       int64     `json:"vk_id"`
 	IsFriend   bool      `json:"is_friend"`
 }
 
@@ -107,6 +109,7 @@ func (q *Queries) GetAllRatingsByBanStatus(ctx context.Context, arg GetAllRating
 			&i.FirstName,
 			&i.LastName,
 			&i.AvatarUrl,
+			&i.VkID,
 			&i.IsFriend,
 		); err != nil {
 			return nil, err
@@ -129,7 +132,8 @@ SELECT
     r.created_at,
     u.first_name as first_name,
     u.last_name as last_name,
-    u.avatar_url as avatar_url
+    u.avatar_url as avatar_url,
+    u.vk_id as vk_id
 FROM ratings r
          JOIN users u ON u.id = r.user_id
          INNER JOIN friendships f ON (f.user_id = $1 AND f.friend_id = r.user_id)
@@ -152,6 +156,7 @@ type GetFriendRatingsForHotelRow struct {
 	FirstName  string    `json:"first_name"`
 	LastName   string    `json:"last_name"`
 	AvatarUrl  string    `json:"avatar_url"`
+	VkID       int64     `json:"vk_id"`
 }
 
 func (q *Queries) GetFriendRatingsForHotel(ctx context.Context, arg GetFriendRatingsForHotelParams) ([]GetFriendRatingsForHotelRow, error) {
@@ -173,6 +178,7 @@ func (q *Queries) GetFriendRatingsForHotel(ctx context.Context, arg GetFriendRat
 			&i.FirstName,
 			&i.LastName,
 			&i.AvatarUrl,
+			&i.VkID,
 		); err != nil {
 			return nil, err
 		}
@@ -195,6 +201,7 @@ SELECT
     u.first_name as first_name,
     u.last_name as last_name,
     u.avatar_url as avatar_url,
+    u.vk_id as vk_id,
     CASE
         WHEN f.friend_id IS NOT NULL THEN true
         ELSE false
@@ -222,6 +229,7 @@ type GetRatingsForHotelByBanStatusRow struct {
 	FirstName  string    `json:"first_name"`
 	LastName   string    `json:"last_name"`
 	AvatarUrl  string    `json:"avatar_url"`
+	VkID       int64     `json:"vk_id"`
 	IsFriend   bool      `json:"is_friend"`
 }
 
@@ -244,6 +252,7 @@ func (q *Queries) GetRatingsForHotelByBanStatus(ctx context.Context, arg GetRati
 			&i.FirstName,
 			&i.LastName,
 			&i.AvatarUrl,
+			&i.VkID,
 			&i.IsFriend,
 		); err != nil {
 			return nil, err

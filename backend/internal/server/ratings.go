@@ -54,6 +54,7 @@ func (s *Server) HotelRatings(c echo.Context) error {
 				CreatedAt:  rating.CreatedAt,
 				User: types.RatingUserInfo{
 					ID:        rating.UserID,
+					VkID:      rating.VkID,
 					FirstName: rating.FirstName,
 					LastName:  rating.LastName,
 					AvatarUrl: rating.AvatarUrl,
@@ -92,6 +93,7 @@ func (s *Server) HotelRatings(c echo.Context) error {
 			CreatedAt:  rating.CreatedAt,
 			User: types.RatingUserInfo{
 				ID:        rating.UserID,
+				VkID:      rating.VkID,
 				FirstName: rating.FirstName,
 				LastName:  rating.LastName,
 				AvatarUrl: rating.AvatarUrl,

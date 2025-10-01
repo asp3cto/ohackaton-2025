@@ -9,6 +9,7 @@ SELECT
     u.first_name as first_name,
     u.last_name as last_name,
     u.avatar_url as avatar_url,
+    u.vk_id as vk_id,
     CASE
         WHEN f.friend_id IS NOT NULL THEN true
         ELSE false
@@ -29,7 +30,8 @@ SELECT
     r.created_at,
     u.first_name as first_name,
     u.last_name as last_name,
-    u.avatar_url as avatar_url
+    u.avatar_url as avatar_url,
+    u.vk_id as vk_id
 FROM ratings r
          JOIN users u ON u.id = r.user_id
          INNER JOIN friendships f ON (f.user_id = @current_user_id AND f.friend_id = r.user_id)
@@ -47,6 +49,7 @@ SELECT
     u.first_name as first_name,
     u.last_name as last_name,
     u.avatar_url as avatar_url,
+    u.vk_id as vk_id,
     CASE
         WHEN f.friend_id IS NOT NULL THEN true
         ELSE false
