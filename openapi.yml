@@ -278,13 +278,9 @@ paths:
           content:
             application/json:
               schema:
-                oneOf:
-                  - type: array
-                    items:
-                      $ref: '#/components/schemas/RatingResponse'
-                    description: Response when hotel_id is not provided
-                  - $ref: '#/components/schemas/RatingsResponse'
-                    description: Response when hotel_id is provided
+                type: array
+                items:
+                  $ref: '#/components/schemas/RatingResponse'
         '400':
           description: Bad request - invalid hotel ID or banned parameter
         '500':
