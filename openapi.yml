@@ -252,7 +252,7 @@ paths:
   /ratings:
     get:
       summary: Get ratings
-      description: Retrieve ratings. If hotel_id is provided, returns ratings for that hotel with optional AI summarization. If not provided, returns all ratings as an array. Use banned parameter to filter banned/unbanned ratings.
+      description: Retrieve ratings. If hotel_id is provided, returns ratings for that hotel. If not provided, returns all ratings. Use banned parameter to filter banned/unbanned ratings.
       operationId: getHotelRatings
       security:
         - cookieAuth: []
@@ -274,17 +274,13 @@ paths:
             default: false
       responses:
         '200':
-          description: Successful response with ratings. When hotel_id is provided, returns an object with ratings array and optional summarization. When hotel_id is not provided, returns just an array of ratings.
+          description: Successful response with ratings array
           content:
             application/json:
               schema:
-                oneOf:
-                  - type: array
-                    items:
-                      $ref: '#/components/schemas/RatingResponse'
-                    description: Response when hotel_id is not provided
-                  - $ref: '#/components/schemas/RatingsResponse'
-                    description: Response when hotel_id is provided
+                type: array
+                items:
+                  $ref: '#/components/schemas/RatingResponse'
         '400':
           description: Bad request - invalid hotel ID or banned parameter
         '500':
@@ -315,6 +311,38 @@ paths:
           description: Bad request - invalid input data
         '409':
           description: Conflict - rating already exists for this user and hotel
+        '500':
+          description: Internal server error
+      tags:
+        - Ratings
+
+  /ratings/summary:
+    get:
+      summary: Get ratings summary
+      description: Get AI-generated summary of friends' ratings for a specific hotel. Returns 204 No Content if there are fewer than 2 friend ratings.
+      operationId: getHotelRatingsSummary
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: hotel_id
+          in: query
+          required: true
+          description: Hotel ID to get ratings summary for
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+      responses:
+        '200':
+          description: Successful response with AI-generated summary
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RatingsSummaryResponse'
+        '204':
+          description: No content - fewer than 2 friend ratings available
+        '400':
+          description: Bad request - invalid or missing hotel ID
         '500':
           description: Internal server error
       tags:
@@ -650,20 +678,15 @@ components:
       required:
         - id
 
-    RatingsResponse:
+    RatingsSummaryResponse:
       type: object
       properties:
-        ratings:
-          type: array
-          items:
-            $ref: '#/components/schemas/RatingResponse'
-          description: List of ratings for the hotel
-        summarization:
+        summary:
           type: string
-          description: AI-generated summary of friends' ratings (only present when there are multiple friend ratings)
+          description: AI-generated summary of friends' ratings
           example: "Your friends generally loved this hotel, with an average rating of 4.5. Most praised the excellent service and central location."
       required:
-        - ratings
+        - summary
 
     Error:
       type: object
