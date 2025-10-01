@@ -5,6 +5,7 @@ go 1.25.1
 require (
 	github.com/Netflix/go-env v0.1.2
 	github.com/SevereCloud/vksdk/v3 v3.2.1
+	github.com/brianvoe/gofakeit/v7 v7.7.3
 	github.com/golang-jwt/jwt/v5 v5.3.0
 	github.com/jackc/pgx/v5 v5.7.6
 	github.com/labstack/echo/v4 v4.13.4

@@ -16,6 +16,7 @@ import (
 	"time"
 
 	vkapi "github.com/SevereCloud/vksdk/v3/api"
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/labstack/echo/v4"
 
 	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/crypto"
@@ -207,7 +208,10 @@ func (s *Server) createDemoData(ctx context.Context, c echo.Context, vk *vkapi.V
 		}
 
 		createdFriendID, err := s.db.CreateUser(ctx, sqlc.CreateUserParams{
-			CreatedAt:        time.Now(),
+			CreatedAt: gofakeit.DateRange(
+				time.Now().AddDate(-4, 0, 0),
+				time.Now().AddDate(-3, 0, 0),
+			),
 			VkID:             int64(f.ID),
 			EncryptedVkToken: nil,
 			Nonce:            nil,
@@ -240,7 +244,10 @@ func (s *Server) createDemoData(ctx context.Context, c echo.Context, vk *vkapi.V
 				HotelID:    hotelID,
 				Rating:     demoRatingsList[ratingIndex].Rating,
 				ReviewText: demoRatingsList[ratingIndex].Comment,
-				CreatedAt:  time.Now(),
+				CreatedAt: gofakeit.DateRange(
+					time.Now().AddDate(-3, 0, 0),
+					time.Now(),
+				),
 			})
 			if err != nil {
 				c.Logger().Error("creating demo rating in db", slog.Any("error", err))
@@ -250,7 +257,6 @@ func (s *Server) createDemoData(ctx context.Context, c echo.Context, vk *vkapi.V
 			ratingsCount++
 		}
 
-		// create friendship
 		err = s.db.CreateFriendship(ctx, sqlc.CreateFriendshipParams{
 			UserID:    userID,
 			FriendID:  createdFriendID,
