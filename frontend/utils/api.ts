@@ -19,8 +19,9 @@ const getApiInstance = () => {
       onResponseError({ response }) {
         // Handle global error responses
         if (response.status === 401) {
-          // Handle unauthorized access
-          navigateTo('/')
+          // Очищаем пользователя при получении 401 ошибки
+          const authStore = useAuthStore()
+          authStore.clearUser()
         }
       },
     })

@@ -62,7 +62,7 @@
                       {{ hotel.location }}
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      ${{ hotel.price_per_night }}
+                      {{ hotel.price_per_night }}₽
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       <div class="space-y-1">

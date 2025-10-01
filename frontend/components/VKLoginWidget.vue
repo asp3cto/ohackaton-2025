@@ -1,13 +1,10 @@
 <template>
   <div>
     <button
-      class="flex items-center gap-2 bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors font-medium"
+      class="flex items-center"
       @click="showModal = true"
     >
-      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-        <path d="M13.162 18.994c.609-.858 1.611-1.994 2.626-2.994a8.001 8.001 0 1 1-2.626 2.994zM12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16z" />
-      </svg>
-      Войти через ВКонтакте
+      <img src="/OneTapButton.svg" alt="Войти с VK ID" />
     </button>
 
     <VKConsentModal

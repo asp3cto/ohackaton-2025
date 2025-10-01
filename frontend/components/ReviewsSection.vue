@@ -52,9 +52,11 @@
         {{ filter === 'friends' ? 'Нет отзывов от друзей' : 'Нет отзывов' }}
       </h3>
       <p class="text-gray-600">
-        {{ filter === 'friends'
-          ? 'Пока ваши друзья не оставили отзывов об этом отеле'
-          : 'Станьте первым, кто оставит отзыв об этом отеле' }}
+        {{
+          filter === 'friends'
+            ? 'Пока ваши друзья не оставили отзывов об этом отеле'
+            : 'Станьте первым, кто оставит отзыв об этом отеле'
+        }}
       </p>
     </div>
 
@@ -62,7 +64,8 @@
       <div
         v-for="review in filteredReviews"
         :key="review.id"
-        class="border-b border-gray-200 pb-6 last:border-b-0 last:pb-0"
+        class="border-b border-gray-200 pb-6 last:border-b-0 last:pb-0 cursor-pointer"
+        @click="() => goToVK(review)"
       >
         <!-- Отзыв с текстом -->
         <div class="flex gap-4">
@@ -151,6 +154,10 @@ const props = withDefaults(defineProps<Props>(), {
 const _emit = defineEmits<{
   loadMore: []
 }>()
+
+const goToVK = (review: RatingResponse) => {
+  if (review.user.is_friend) window.open(`https://vk.com/id${review.user.vk_id}`, '_blank')
+}
 
 const filter = ref<'all' | 'friends'>('all')
 

@@ -1,4 +1,4 @@
-import type { RatingResponse, ApiError } from '~/types'
+import type { ApiError } from '~/types'
 import { apiCall } from '~/utils/api'
 
 export const useReviewsApi = () => {

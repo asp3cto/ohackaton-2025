@@ -84,7 +84,7 @@
           <!-- Цена за ночь -->
           <div>
             <label for="price_per_night" class="block text-sm font-medium text-gray-700 mb-1">
-              Цена за ночь ($) *
+              Цена за ночь (₽) *
             </label>
             <input
               id="price_per_night"
@@ -276,6 +276,7 @@ const handleSubmit = async () => {
       description: formData.value.description.trim(),
       location: formData.value.location.trim(),
       price_per_night: formData.value.price_per_night,
+      image: formData.value.image,
     }
 
     emit('save', dataToSend)

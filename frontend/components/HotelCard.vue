@@ -55,7 +55,7 @@
       <div class="flex justify-between items-center">
         <div>
           <span class="text-lg font-bold text-gray-900">
-            ${{ formatPrice(hotel.price_per_night) }}
+            {{ formatPrice(hotel.price_per_night) }}₽
           </span>
           <span class="text-sm text-gray-500">/ ночь</span>
         </div>

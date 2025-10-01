@@ -33,7 +33,7 @@
 
               <div>
                 <label class="block text-sm font-medium text-gray-700 mb-2">
-                  Цена за ночь ($)
+                  Цена за ночь (₽)
                 </label>
                 <div class="flex gap-2">
                   <input
@@ -230,6 +230,8 @@ const sortBy = ref('name')
 const isReviewModalOpen = ref(false)
 const selectedHotelForReview = ref<Hotel | null>(null)
 
+const allHotels = ref<Hotel[]>([])
+
 const loadHotels = async () => {
   loading.value = true
   error.value = null
@@ -237,7 +239,8 @@ const loadHotels = async () => {
   try {
     authStore.initAuth()
     const hotelsData = await getHotels()
-    hotels.value = sortHotels(hotelsData)
+    allHotels.value = hotelsData
+    applyFiltersAndSort()
   }
   catch (err) {
     error.value = handleApiError(err)
@@ -267,12 +270,48 @@ const sortHotels = (hotelsToSort: Hotel[]): Hotel[] => {
   }
 }
 
+const filterHotels = (hotelsToFilter: Hotel[]): Hotel[] => {
+  return hotelsToFilter.filter((hotel) => {
+    // Фильтр по локации
+    if (filters.value.location) {
+      const locationLower = filters.value.location.toLowerCase()
+      const hotelLocation = hotel.location?.toLowerCase() || ''
+      const hotelName = hotel.name.toLowerCase()
+      if (!hotelLocation.includes(locationLower) && !hotelName.includes(locationLower)) {
+        return false
+      }
+    }
+
+    // Фильтр по минимальной цене
+    if (filters.value.minPrice !== undefined && filters.value.minPrice > 0 && hotel.price_per_night < filters.value.minPrice) {
+      return false
+    }
+
+    // Фильтр по максимальной цене
+    if (filters.value.maxPrice !== undefined && filters.value.maxPrice > 0 && hotel.price_per_night > filters.value.maxPrice) {
+      return false
+    }
+
+    // Фильтр по рейтингу
+    if (filters.value.minRating !== undefined && hotel.overall_rating < filters.value.minRating) {
+      return false
+    }
+
+    return true
+  })
+}
+
+const applyFiltersAndSort = () => {
+  const filtered = filterHotels(allHotels.value)
+  hotels.value = sortHotels(filtered)
+}
+
 const applyFilters = useDebounceFn(() => {
-  loadHotels()
+  applyFiltersAndSort()
 }, 500)
 
 const applySorting = () => {
-  hotels.value = sortHotels(hotels.value)
+  applyFiltersAndSort()
 }
 
 const clearFilters = () => {
@@ -282,7 +321,7 @@ const clearFilters = () => {
     maxPrice: undefined,
     minRating: undefined,
   }
-  loadHotels()
+  applyFiltersAndSort()
 }
 
 const openReviewModal = (hotel: Hotel) => {

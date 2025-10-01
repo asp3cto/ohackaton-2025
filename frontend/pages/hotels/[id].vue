@@ -19,7 +19,7 @@
 
         <!-- Облако с саммари отзывов друзей -->
         <div
-          v-if="hotel.friends_rating && hotel.friends_rating > 0 && hotel.summarization"
+          v-if="hotel.friends_rating && hotel.friends_rating > 0"
           class="absolute top-4 right-4 max-w-xs"
         >
           <div class="bg-white rounded-2xl shadow-lg p-4 border-2 border-blue-200 relative">
@@ -35,8 +35,14 @@
               <span class="text-yellow-400">★</span>
               <span class="text-sm font-bold text-gray-900">{{ hotel.friends_rating.toFixed(1) }}</span>
             </div>
-            <div class="text-sm text-gray-700 leading-relaxed mt-3 italic">
-              "{{ hotel.summarization }}"
+            <div v-if="summarization" class="text-sm text-gray-700 leading-relaxed mt-3 italic">
+              "{{ summarization }}"
+            </div>
+            <div v-else-if="summaryLoading" class="text-sm text-gray-700 leading-relaxed mt-3 italic">
+              Анализируем отзывы друзей...
+            </div>
+            <div v-else class="text-sm text-gray-700 leading-relaxed mt-3 italic">
+              Что-то пошло не так :(
             </div>
             <!-- Хвостик облака -->
             <div
@@ -100,18 +106,12 @@
           <div class="bg-white rounded-xl shadow-lg p-6 sticky top-4">
             <div class="text-center mb-6">
               <div class="text-3xl font-bold text-gray-900 mb-1">
-                ${{ formatPrice(hotel.price_per_night) }}
+                {{ formatPrice(hotel.price_per_night) }}₽
               </div>
               <div class="text-gray-500">
                 за ночь
               </div>
             </div>
-
-            <button
-              class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 px-4 rounded-lg font-semibold text-lg transition-colors duration-200 mb-4"
-            >
-              Забронировать
-            </button>
 
             <button
               class="w-full bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-lg font-medium transition-colors duration-200"
@@ -178,7 +178,9 @@ const apiBase = useRuntimeConfig().public.apiBase
 
 const hotel = ref<Hotel | null>(null)
 const reviews = ref<RatingResponse[]>([])
+const summarization = ref<string | undefined>(undefined)
 const loading = ref(true)
+const summaryLoading = ref(true)
 const reviewsLoading = ref(false)
 const isReviewModalOpen = ref(false)
 const hotelsApi = useHotelsApi()
@@ -190,13 +192,13 @@ useSeoMeta({
 })
 
 const loadHotel = async () => {
+  if (!hotelId.value) return
+
   try {
     loading.value = true
-    hotel.value = await hotelsApi.getHotel(hotelId.value)
 
-    if (hotel.value) {
-      await loadReviews()
-    }
+    // Загружаем отель, отзывы и саммаризацию параллельно
+    hotel.value = await hotelsApi.getHotel(hotelId.value)
   }
   catch (error) {
     console.error('Error loading hotel:', error)
@@ -207,8 +209,12 @@ const loadHotel = async () => {
 }
 
 const loadReviews = async () => {
+  if (!hotelId.value) return
+
   try {
     reviewsLoading.value = true
+
+    // Загружаем отзывы и саммаризацию параллельно
     reviews.value = await hotelsApi.getHotelRatings(hotelId.value)
   }
   catch (error) {
@@ -216,6 +222,19 @@ const loadReviews = async () => {
   }
   finally {
     reviewsLoading.value = false
+  }
+
+  try {
+    const summaryResponse = await hotelsApi.getHotelRatingsSummary(hotelId.value)
+    if (summaryResponse != null) {
+      summarization.value = summaryResponse.summary
+    }
+  }
+  catch (error) {
+    console.error('Error loading reviews:', error)
+  }
+  finally {
+    summaryLoading.value = false
   }
 }
 
@@ -251,6 +270,7 @@ const formatPrice = (price: number): string => {
 watch(hotelId, (newId) => {
   if (newId) {
     loadHotel()
+    loadReviews()
   }
 }, { immediate: true })
 </script>

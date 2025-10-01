@@ -9,43 +9,64 @@
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
         <!-- Кирилл -->
-        <div class="bg-white rounded-lg shadow-lg p-6 text-center">
-          <div class="w-24 h-24 bg-blue-500 rounded-full flex items-center justify-center text-white text-2xl font-bold mx-auto mb-4">
-            К
-          </div>
+        <a
+          href="https://github.com/kirillkeril"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="bg-white rounded-lg shadow-lg p-6 text-center hover:shadow-xl transition-shadow duration-200 cursor-pointer"
+        >
+          <img
+            src="https://github.com/kirillkeril.png"
+            alt="Кирилл"
+            class="w-24 h-24 rounded-full mx-auto mb-4 object-cover"
+          />
           <h3 class="text-xl font-semibold text-gray-900 mb-2">
             Кирилл
           </h3>
           <p class="text-blue-600 font-medium">
             Frontend
           </p>
-        </div>
+        </a>
 
         <!-- Артем -->
-        <div class="bg-white rounded-lg shadow-lg p-6 text-center">
-          <div class="w-24 h-24 bg-green-500 rounded-full flex items-center justify-center text-white text-2xl font-bold mx-auto mb-4">
-            А
-          </div>
+        <a
+          href="https://github.com/asp3cto"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="bg-white rounded-lg shadow-lg p-6 text-center hover:shadow-xl transition-shadow duration-200 cursor-pointer"
+        >
+          <img
+            src="https://github.com/asp3cto.png"
+            alt="Артем"
+            class="w-24 h-24 rounded-full mx-auto mb-4 object-cover"
+          />
           <h3 class="text-xl font-semibold text-gray-900 mb-2">
             Артем
           </h3>
           <p class="text-green-600 font-medium">
             Backend
           </p>
-        </div>
+        </a>
 
         <!-- Михаил -->
-        <div class="bg-white rounded-lg shadow-lg p-6 text-center">
-          <div class="w-24 h-24 bg-purple-500 rounded-full flex items-center justify-center text-white text-2xl font-bold mx-auto mb-4">
-            М
-          </div>
+        <a
+          href="https://github.com/renatus-cartesius"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="bg-white rounded-lg shadow-lg p-6 text-center hover:shadow-xl transition-shadow duration-200 cursor-pointer"
+        >
+          <img
+            src="https://github.com/renatus-cartesius.png"
+            alt="Михаил"
+            class="w-24 h-24 rounded-full mx-auto mb-4 object-cover"
+          />
           <h3 class="text-xl font-semibold text-gray-900 mb-2">
             Михаил
           </h3>
           <p class="text-purple-600 font-medium">
             DevOps + Backend
           </p>
-        </div>
+        </a>
       </div>
     </div>
   </div>

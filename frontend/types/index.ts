@@ -27,7 +27,6 @@ export interface HotelResponse {
   friends_rating: number
   price_per_night: number
   image_url: string
-  summarization: string
 }
 
 export interface HotelCreateRequest {
@@ -35,6 +34,7 @@ export interface HotelCreateRequest {
   description: string
   location: string
   price_per_night: number
+  image?: File
 }
 
 export interface HotelCreateResponse {
@@ -47,6 +47,7 @@ export interface HotelCreateResponse {
 
 export interface RatingUserInfo {
   id: number
+  vk_id: number
   first_name: string
   last_name: string
   is_friend: boolean
@@ -71,6 +72,10 @@ export interface CreateRatingRequest {
 
 export interface CreateRatingResponse {
   id: number
+}
+
+export interface RatingsSummaryResponse {
+  summary: string
 }
 
 // ============================================

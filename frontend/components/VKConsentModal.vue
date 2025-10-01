@@ -52,13 +52,10 @@
           Отмена
         </button>
         <button
-          class="px-4 py-2 bg-blue-600 text-white hover:bg-blue-700 rounded-lg transition-colors flex items-center gap-2"
+          class=" flex items-center "
           @click="confirm"
         >
-          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M13.162 18.994c.609-.858 1.611-1.994 2.626-2.994a8.001 8.001 0 1 1-2.626 2.994zM12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16zm-3.354-7.646a.5.5 0 0 1 .708 0L11 13.707l3.646-3.647a.5.5 0 0 1 .708.708l-4 4a.5.5 0 0 1-.708 0l-2-2a.5.5 0 0 1 0-.708z" />
-          </svg>
-          Продолжить с ВКонтакте
+          <img src="/OneTapButton.svg" alt="Войти с VK ID" />
         </button>
       </div>
     </div>

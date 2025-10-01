@@ -39,7 +39,24 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   // Выход
-  const logout = () => {
+  const logout = async () => {
+    try {
+      // Вызываем API logout
+      await apiCall(`${runtimeConfig.public.apiBase}/api/v1/auth/logout`, {
+        method: 'POST',
+      })
+    }
+    catch (error) {
+      console.error('Logout error:', error)
+    }
+    finally {
+      // В любом случае очищаем локальное состояние
+      clearUser()
+    }
+  }
+
+  // Очистка пользователя (используется при logout и 401 ошибках)
+  const clearUser = () => {
     user.value = null
     if (import.meta.client) {
       localStorage.removeItem('user')
@@ -106,6 +123,7 @@ export const useAuthStore = defineStore('auth', () => {
     initAuth,
     setUser,
     logout,
+    clearUser,
     handleVKAuthCode,
     checkAuth,
   }

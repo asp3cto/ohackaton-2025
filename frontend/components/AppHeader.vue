@@ -3,9 +3,8 @@
     <div class="container mx-auto px-4 py-4">
       <div class="flex justify-between items-center">
         <!-- Логотип -->
-        <NuxtLink to="/" class="flex items-center space-x-2">
-          <span class="text-2xl font-bold text-blue-600">🏨</span>
-          <span class="text-xl font-bold text-gray-900">Островок</span>
+        <NuxtLink to="/" class="flex items-center">
+          <img src="/logo.svg" alt="Островок" />
         </NuxtLink>
 
         <!-- Навигация -->

@@ -1,4 +1,4 @@
-import type { Hotel, HotelCreateRequest, HotelCreateResponse, ApiError, RatingResponse, CreateRatingRequest, CreateRatingResponse } from '~/types'
+import type { Hotel, HotelCreateRequest, HotelCreateResponse, ApiError, RatingResponse, RatingsSummaryResponse, CreateRatingRequest, CreateRatingResponse } from '~/types'
 import { apiCall } from '~/utils/api'
 
 export const useHotelsApi = () => {
@@ -31,6 +31,28 @@ export const useHotelsApi = () => {
     }
     catch (error) {
       console.error('Error fetching hotel ratings:', error)
+      throw error
+    }
+  }
+
+  /**
+   * Получить AI саммаризацию отзывов друзей для отеля
+   */
+  const getHotelRatingsSummary = async (hotelId: number): Promise<RatingsSummaryResponse | null> => {
+    try {
+      return await apiCall<RatingsSummaryResponse>('/ratings/summary', {
+        method: 'GET',
+        params: {
+          hotel_id: hotelId,
+        },
+      })
+    }
+    catch (error: any) {
+      // 204 No Content означает, что недостаточно отзывов друзей
+      if (error?.response?.status === 204) {
+        return null
+      }
+      console.error('Error fetching hotel ratings summary:', error)
       throw error
     }
   }
@@ -190,6 +212,7 @@ export const useHotelsApi = () => {
     uploadHotelImage,
     handleApiError,
     getHotelRatings,
+    getHotelRatingsSummary,
     getAllHotelRatings,
     createRating,
   }
