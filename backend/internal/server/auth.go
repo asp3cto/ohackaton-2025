@@ -22,6 +22,7 @@ import (
 	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/crypto"
 	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/database/sqlc"
 	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/jwt"
+	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/metrics"
 	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/recomms"
 	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/server/types"
 )
@@ -48,6 +49,7 @@ func (s *Server) Login(c echo.Context) error {
 	token, err := s.fetchVKToken(req)
 	if err != nil {
 		c.Logger().Error("fetching vk token", slog.Any("error", err))
+		metrics.RecordAuthAttempt(false)
 		return echo.ErrUnauthorized
 	}
 
@@ -55,6 +57,7 @@ func (s *Server) Login(c echo.Context) error {
 	vkUser, err := vk.AccountGetProfileInfo(vkapi.Params{})
 	if err != nil {
 		c.Logger().Warn("getting user info from vk", slog.Any("error", err))
+		metrics.RecordAuthAttempt(false)
 		return echo.ErrUnauthorized
 	}
 
@@ -154,6 +157,9 @@ func (s *Server) Login(c echo.Context) error {
 	if slices.Contains(s.admins, int64(vkUser.ID)) {
 		isAdmin = true
 	}
+
+	// Записываем успешную аутентификацию
+	metrics.RecordAuthAttempt(true)
 
 	return c.JSON(http.StatusOK, types.AuthResponse{
 		ID:        userID,

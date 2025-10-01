@@ -6,11 +6,13 @@ import (
 
 	"github.com/labstack/echo/v4"
 	"github.com/labstack/echo/v4/middleware"
+	"github.com/prometheus/client_golang/prometheus/promhttp"
 
 	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/crypto"
 	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/database"
 	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/images"
 	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/jwt"
+	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/metrics"
 	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/summarize"
 )
 
@@ -51,6 +53,7 @@ func (s *Server) Setup() {
 
 	s.Use(middleware.Recover())
 	s.Use(Logger())
+	s.Use(metrics.PrometheusMiddleware())
 	s.Use(middleware.CORSWithConfig(middleware.CORSConfig{
 		AllowOrigins: []string{
 			"http://localhost:3000",
@@ -63,6 +66,9 @@ func (s *Server) Setup() {
 	}))
 
 	s.Pre(middleware.RemoveTrailingSlash())
+
+	// Prometheus metrics endpoint
+	s.GET("/metrics", echo.WrapHandler(promhttp.Handler()))
 
 	api := s.Group("/api/v1")
 

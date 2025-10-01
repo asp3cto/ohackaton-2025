@@ -10,6 +10,7 @@ import (
 	"github.com/labstack/echo/v4"
 
 	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/database/sqlc"
+	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/metrics"
 	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/server/types"
 	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/summarize"
 )
@@ -239,6 +240,9 @@ func (s *Server) CreateRating(c echo.Context) error {
 		c.Logger().Error("creating rating in db", err)
 		return echo.ErrInternalServerError
 	}
+
+	// Записываем метрику создания рейтинга
+	metrics.RecordRatingCreation(req.HotelID, req.Rating)
 
 	return c.JSON(http.StatusCreated, types.CreateRatingResponse{ID: id})
 }

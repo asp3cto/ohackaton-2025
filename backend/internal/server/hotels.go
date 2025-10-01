@@ -13,6 +13,7 @@ import (
 
 	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/database/sqlc"
 	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/images"
+	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/metrics"
 	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/server/types"
 )
 
@@ -90,6 +91,9 @@ func (s *Server) Hotel(c echo.Context) error {
 		PricePerNight: hotel.DailyPrice,
 		ImageURL:      fmt.Sprintf("%s/%d/img", strings.TrimSuffix(c.Path(), "/:id"), hotel.ID),
 	}
+
+	// Записываем метрику просмотра отеля
+	metrics.RecordHotelView(hotel.ID)
 
 	return c.JSON(http.StatusOK, result)
 }

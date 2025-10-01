@@ -18,6 +18,7 @@ import (
 	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/database"
 	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/images"
 	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/jwt"
+	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/metrics"
 	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/recomms"
 	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/server"
 	"github.com/ostrovok-hackathon-2025/gofer-kupil-goban/backend/internal/summarize"
@@ -63,7 +64,7 @@ func main() {
 		os.Exit(1)
 	}
 
-	db := database.New(conn)
+	db := metrics.NewInstrumentedDatabase(database.New(conn))
 
 	imgClient, err := images.NewClient(ctx, cfg.MinIOEndpoint, cfg.MinIOID, cfg.MinIOKey, cfg.MinIOBucket)
 	if err != nil {
