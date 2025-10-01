@@ -103,7 +103,7 @@ services:
       - ./openapi.yml:/openapi.yml
     environment:
       SWAGGER_JSON: /openapi.yml
-      BASE_URL: /swagger
+      BASE_URL: /
     networks:
       - hotel_network
 
@@ -168,7 +168,7 @@ services:
     image: prom/prometheus:v2.54.1
     container_name: hotel_recommendations_prometheus
     ports:
-      - "9090:9090"
+      - "${PROMETHEUS_PORT}:9090"
     volumes:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml
     command:
@@ -185,9 +185,9 @@ services:
     image: grafana/grafana:11.4.0
     container_name: hotel_recommendations_grafana
     ports:
-      - "3001:3000"
+      - "${GRAFANA_PORT}:3000"
     environment:
-      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
     volumes:
       - grafana_data:/var/lib/grafana
       - ./grafana/provisioning:/etc/grafana/provisioning
