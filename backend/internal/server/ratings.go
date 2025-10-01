@@ -1,6 +1,7 @@
 package server
 
 import (
+	"context"
 	"log/slog"
 	"net/http"
 	"strconv"
@@ -69,8 +70,6 @@ func (s *Server) HotelRatings(c echo.Context) error {
 		return echo.ErrBadRequest
 	}
 
-	var resp types.RatingsResponse
-
 	ratings, err := s.db.GetRatingsForHotelByBanStatus(ctx,
 		sqlc.GetRatingsForHotelByBanStatusParams{
 			CurrentUserID: userID,
@@ -101,29 +100,58 @@ func (s *Server) HotelRatings(c echo.Context) error {
 		})
 	}
 
+	return c.JSON(http.StatusOK, res)
+}
+
+const minFriendsForSummary = 2
+
+func (s *Server) HotelRatingsSummary(c echo.Context) error {
+	ctx := c.Request().Context()
+	userID, ok := c.Get("user_id").(int)
+	if !ok {
+		c.Logger().Error("could not get user_id from context")
+		return echo.ErrInternalServerError
+	}
+
+	idParam := c.QueryParam("hotel_id")
+	if idParam == "" {
+		return echo.ErrBadRequest
+	}
+
+	id, err := strconv.Atoi(idParam)
+	if err != nil {
+		return echo.ErrBadRequest
+	}
+
+	ratings, err := s.db.GetFriendRatingsForHotel(ctx, sqlc.GetFriendRatingsForHotelParams{
+		CurrentUserID: userID,
+		HotelID:       id,
+	})
+	if err != nil {
+		c.Logger().Error("getting friend ratings from db", slog.Any("error", err))
+		return echo.ErrInternalServerError
+	}
+
 	friendsRatings := make([]summarize.RatingInfo, 0, len(ratings))
-	for _, rating := range ratings {
-		if rating.IsFriend {
-			friendsRatings = append(friendsRatings, summarize.RatingInfo{
-				Rating:  rating.Rating,
-				Comment: rating.ReviewText,
-			})
+	for i := range ratings {
+		friendsRatings[i] = summarize.RatingInfo{
+			FriendName: ratings[i].FirstName + " " + ratings[i].LastName,
+			Rating:     ratings[i].Rating,
+			Comment:    ratings[i].ReviewText,
 		}
 	}
 
-	if len(friendsRatings) > 1 {
-		summary, err := s.sum.Summarize(ctx, friendsRatings)
-		if err != nil {
-			c.Logger().Error("summarizing ratings", slog.Any("error", err))
-			// we don't return error to user if summarization fails
-		}
-
-		resp.Summarization = summary
+	if len(friendsRatings) < minFriendsForSummary {
+		return c.JSON(http.StatusNoContent, nil)
 	}
 
-	resp.Ratings = res
+	summary, err := s.sum.Summarize(context.Background(), friendsRatings)
+	if err != nil {
+		c.Logger().Error("summarizing ratings", slog.Any("error", err))
+		return echo.ErrInternalServerError
+	}
 
-	return c.JSON(http.StatusOK, resp)
+	return c.JSON(http.StatusOK, types.RatingsSummaryResponse{Summary: summary})
 }
 
 func (s *Server) BanRating(c echo.Context) error {

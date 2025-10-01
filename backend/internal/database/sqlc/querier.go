@@ -19,6 +19,7 @@ type Querier interface {
 	DeleteHotel(ctx context.Context, hotelID int) error
 	GetAllRatingsByBanStatus(ctx context.Context, arg GetAllRatingsByBanStatusParams) ([]GetAllRatingsByBanStatusRow, error)
 	GetAllUsers(ctx context.Context) ([]GetAllUsersRow, error)
+	GetFriendRatingsForHotel(ctx context.Context, arg GetFriendRatingsForHotelParams) ([]GetFriendRatingsForHotelRow, error)
 	GetRatingsForHotelByBanStatus(ctx context.Context, arg GetRatingsForHotelByBanStatusParams) ([]GetRatingsForHotelByBanStatusRow, error)
 	GetUserRecommendations(ctx context.Context, arg GetUserRecommendationsParams) ([]GetUserRecommendationsRow, error)
 	GetUserRecommendationsByRating(ctx context.Context, arg GetUserRecommendationsByRatingParams) ([]GetUserRecommendationsByRatingRow, error)

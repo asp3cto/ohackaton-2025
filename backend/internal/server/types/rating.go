@@ -11,17 +11,16 @@ type RatingResponse struct {
 	User       RatingUserInfo `json:"user"`
 }
 
-type RatingsResponse struct {
-	Ratings       []RatingResponse `json:"ratings"`
-	Summarization string           `json:"summarization,omitempty"`
-}
-
 type RatingUserInfo struct {
 	ID        int    `json:"id"`
 	FirstName string `json:"first_name"`
 	LastName  string `json:"last_name"`
 	IsFriend  bool   `json:"is_friend"`
 	AvatarUrl string `json:"avatar_url"`
+}
+
+type RatingsSummaryResponse struct {
+	Summary string `json:"summary"`
 }
 
 type CreateRatingRequest struct {

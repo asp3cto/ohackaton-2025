@@ -19,6 +19,23 @@ FROM ratings r
 WHERE r.hotel_id = @hotel_id AND r.banned = @banned
 ORDER BY r.created_at DESC;
 
+-- name: GetFriendRatingsForHotel :many
+SELECT
+    r.id,
+    r.user_id,
+    r.hotel_id,
+    r.rating,
+    r.review_text,
+    r.created_at,
+    u.first_name as first_name,
+    u.last_name as last_name,
+    u.avatar_url as avatar_url
+FROM ratings r
+         JOIN users u ON u.id = r.user_id
+         INNER JOIN friendships f ON (f.user_id = @current_user_id AND f.friend_id = r.user_id)
+WHERE r.hotel_id = @hotel_id AND r.banned = false
+ORDER BY r.created_at DESC;
+
 -- name: GetAllRatingsByBanStatus :many
 SELECT
     r.id,

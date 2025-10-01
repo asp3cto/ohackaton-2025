@@ -84,6 +84,7 @@ func (s *Server) Setup() {
 
 	ratings := api.Group("/ratings", s.AuthMiddleware)
 	ratings.GET("", s.HotelRatings)
+	ratings.GET("/summary", s.HotelRatingsSummary)
 	ratings.POST("/:id/ban", s.BanRating, s.AdminMiddleware)
 	ratings.POST("/:id/unban", s.UnbanRating, s.AdminMiddleware)
 	ratings.POST("", s.CreateRating)
