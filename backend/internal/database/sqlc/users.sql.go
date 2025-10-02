@@ -10,6 +10,17 @@ import (
 	"time"
 )
 
+const countUsers = `-- name: CountUsers :one
+SELECT COUNT(*) FROM users
+`
+
+func (q *Queries) CountUsers(ctx context.Context) (int, error) {
+	row := q.db.QueryRow(ctx, countUsers)
+	var count int
+	err := row.Scan(&count)
+	return count, err
+}
+
 const createMockUser = `-- name: CreateMockUser :exec
 INSERT INTO users (first_name, last_name, created_at, vk_id, avatar_url) VALUES ($1, $2, $3, $4, $5)
 `

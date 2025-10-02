@@ -21,6 +21,17 @@ func (q *Queries) BanRating(ctx context.Context, ratingID int) error {
 	return err
 }
 
+const countRatings = `-- name: CountRatings :one
+SELECT COUNT(*) FROM ratings
+`
+
+func (q *Queries) CountRatings(ctx context.Context) (int, error) {
+	row := q.db.QueryRow(ctx, countRatings)
+	var count int
+	err := row.Scan(&count)
+	return count, err
+}
+
 const createRating = `-- name: CreateRating :one
 INSERT INTO ratings (user_id, hotel_id, rating, review_text, created_at, banned)
 VALUES ($1, $2, $3, $4, $5, false)

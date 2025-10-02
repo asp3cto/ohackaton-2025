@@ -87,3 +87,6 @@ WHERE gr.friend_count > 0
 GROUP BY h.id, h.name, h.description, h.location, h.created_at, h.daily_price, gr.weighted_rating, gr.friend_count
 ORDER BY friends_rating DESC, overall_rating DESC, h.name
 LIMIT @max_limit;
+
+-- name: CountHotels :one
+SELECT COUNT(*) FROM hotels;

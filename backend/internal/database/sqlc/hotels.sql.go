@@ -33,6 +33,17 @@ func (q *Queries) CalculateUserRecommendations(ctx context.Context, arg Calculat
 	return err
 }
 
+const countHotels = `-- name: CountHotels :one
+SELECT COUNT(*) FROM hotels
+`
+
+func (q *Queries) CountHotels(ctx context.Context) (int, error) {
+	row := q.db.QueryRow(ctx, countHotels)
+	var count int
+	err := row.Scan(&count)
+	return count, err
+}
+
 const createHotel = `-- name: CreateHotel :one
 INSERT INTO hotels (name, description, location, daily_price, created_at)
 VALUES ($1, $2, $3, $4, $5)

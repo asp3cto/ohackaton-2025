@@ -28,3 +28,6 @@ INSERT INTO users (first_name, last_name, created_at, vk_id, avatar_url) VALUES 
 
 -- name: UserExistsByVKID :one
 SELECT EXISTS(SELECT 1 FROM users WHERE vk_id = @vk_id) AS exists;
+
+-- name: CountUsers :one
+SELECT COUNT(*) FROM users;

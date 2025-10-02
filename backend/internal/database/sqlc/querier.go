@@ -11,6 +11,9 @@ import (
 type Querier interface {
 	BanRating(ctx context.Context, ratingID int) error
 	CalculateUserRecommendations(ctx context.Context, arg CalculateUserRecommendationsParams) error
+	CountHotels(ctx context.Context) (int, error)
+	CountRatings(ctx context.Context) (int, error)
+	CountUsers(ctx context.Context) (int, error)
 	CreateFriendship(ctx context.Context, arg CreateFriendshipParams) error
 	CreateHotel(ctx context.Context, arg CreateHotelParams) (int, error)
 	CreateMockUser(ctx context.Context, arg CreateMockUserParams) error

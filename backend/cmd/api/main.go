@@ -25,8 +25,9 @@ import (
 )
 
 const (
-	shutdownTimeout = 5 * time.Second
-	issuer          = "gofer-kupil-goban"
+	shutdownTimeout   = 5 * time.Second
+	issuer            = "gofer-kupil-goban"
+	collectorInterval = 30 * time.Second
 )
 
 func main() {
@@ -96,6 +97,8 @@ func main() {
 	sh := recomms.NewScheduler(cfg.RecommsInterval, l, db)
 
 	go sh.Run(ctx)
+
+	go metrics.StartMetricsCollector(ctx, db, l, collectorInterval)
 
 	<-ctx.Done()
 

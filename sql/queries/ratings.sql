@@ -81,3 +81,6 @@ SELECT EXISTS(
     FROM ratings
     WHERE user_id = @user_id AND hotel_id = @hotel_id
 ) as exists;
+
+-- name: CountRatings :one
+SELECT COUNT(*) FROM ratings;

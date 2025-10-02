@@ -155,27 +155,6 @@
               <p class="text-gray-600">
                 Найдено {{ hotels.length }} отелей
               </p>
-              <div class="flex items-center gap-2">
-                <label class="text-sm text-gray-700">Сортировка:</label>
-                <select
-                  v-model="sortBy"
-                  class="px-3 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  @change="applySorting"
-                >
-                  <option value="name">
-                    По названию
-                  </option>
-                  <option value="rating">
-                    По рейтингу
-                  </option>
-                  <option value="price_asc">
-                    По цене (возрастание)
-                  </option>
-                  <option value="price_desc">
-                    По цене (убывание)
-                  </option>
-                </select>
-              </div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 mb-8">
@@ -203,9 +182,9 @@
 </template>
 
 <script setup lang="ts">
-import type { Hotel, NewReviewData } from '~/types'
-import { useHotelsApi } from '~/composables/useHotelsApi'
-import { useAuthStore } from '~/stores/auth'
+import type {Hotel, NewReviewData} from '~/types'
+import {useHotelsApi} from '~/composables/useHotelsApi'
+import {useAuthStore} from '~/stores/auth'
 
 useSeoMeta({
   title: 'Отели - Поиск и бронирование',
@@ -226,7 +205,6 @@ const filters = ref({
   minRating: undefined as number | undefined,
 })
 
-const sortBy = ref('name')
 const isReviewModalOpen = ref(false)
 const selectedHotelForReview = ref<Hotel | null>(null)
 
@@ -238,8 +216,7 @@ const loadHotels = async () => {
 
   try {
     authStore.initAuth()
-    const hotelsData = await getHotels()
-    allHotels.value = hotelsData
+    allHotels.value = await getHotels()
     applyFiltersAndSort()
   }
   catch (err) {
@@ -248,25 +225,6 @@ const loadHotels = async () => {
   }
   finally {
     loading.value = false
-  }
-}
-
-const sortHotels = (hotelsToSort: Hotel[]): Hotel[] => {
-  if (!hotelsToSort) {
-    return hotelsToSort
-  }
-  const sorted = [...hotelsToSort]
-
-  switch (sortBy.value) {
-    case 'rating':
-      return sorted.sort((a, b) => b.overall_rating - a.overall_rating)
-    case 'price_asc':
-      return sorted.sort((a, b) => a.price_per_night - b.price_per_night)
-    case 'price_desc':
-      return sorted.sort((a, b) => b.price_per_night - a.price_per_night)
-    case 'name':
-    default:
-      return sorted.sort((a, b) => a.name.localeCompare(b.name, 'ru'))
   }
 }
 
@@ -302,17 +260,12 @@ const filterHotels = (hotelsToFilter: Hotel[]): Hotel[] => {
 }
 
 const applyFiltersAndSort = () => {
-  const filtered = filterHotels(allHotels.value)
-  hotels.value = sortHotels(filtered)
+  hotels.value = filterHotels(allHotels.value)
 }
 
 const applyFilters = useDebounceFn(() => {
   applyFiltersAndSort()
 }, 500)
-
-const applySorting = () => {
-  applyFiltersAndSort()
-}
 
 const clearFilters = () => {
   filters.value = {
@@ -352,9 +305,7 @@ const handleReviewSubmit = async (reviewData: NewReviewData) => {
 // Вычисляемые свойства для разделения отелей
 const friendsRecommendedHotels = computed(() => {
   return hotels.value
-    .filter(hotel => hotel.friends_rating && hotel.friends_rating >= 4.5)
-    .sort((a, b) => b.friends_rating - a.friends_rating)
-    .slice(0, 5)
+    .slice(0, 3)
 })
 
 const otherHotels = computed(() => {
