@@ -230,7 +230,7 @@ SELECT
 FROM hotels h
          LEFT JOIN ratings r ON r.hotel_id = h.id
          LEFT JOIN recommendations rec ON rec.hotel_id = h.id AND rec.user_id = $1
-WHERE h.id = $2
+WHERE h.id = $2 AND r.banned = false
 GROUP BY h.id, h.name, h.description, h.location, h.created_at, h.daily_price, rec.weighted_rating, rec.friend_count
 `
 
@@ -277,27 +277,29 @@ SELECT
     h.created_at,
     h.daily_price,
     COALESCE(ROUND(AVG(r.rating)::numeric, 2), 0)::numeric as overall_rating,
-    COALESCE(ROUND(gr.weighted_rating::numeric, 2), 0)::numeric as friends_rating,
-    COALESCE(gr.friend_count, 0) as friend_count
+    COALESCE(ROUND(rec.weighted_rating::numeric, 2), 0)::numeric as friends_rating,
+    COALESCE(rec.friend_count, 0) as friend_count
 FROM hotels h
          LEFT JOIN ratings r ON r.hotel_id = h.id
-         CROSS JOIN LATERAL get_hotel_rating($1, h.id, 3, 0.7) AS gr(weighted_rating, friend_count)
-GROUP BY h.id, h.name, h.description, h.location, h.created_at, h.daily_price, gr.weighted_rating, gr.friend_count
+         LEFT JOIN recommendations rec ON rec.hotel_id = h.id AND rec.user_id = $1
+WHERE r.banned = false
+GROUP BY h.id, h.name, h.description, h.location, h.created_at, h.daily_price, rec.weighted_rating, rec.friend_count
 ORDER BY friends_rating DESC, overall_rating DESC, h.name
 `
 
 type HotelsRow struct {
-	ID            int         `json:"id"`
-	Name          string      `json:"name"`
-	Description   string      `json:"description"`
-	Location      string      `json:"location"`
-	CreatedAt     time.Time   `json:"created_at"`
-	DailyPrice    float64     `json:"daily_price"`
-	OverallRating float64     `json:"overall_rating"`
-	FriendsRating float64     `json:"friends_rating"`
-	FriendCount   interface{} `json:"friend_count"`
+	ID            int       `json:"id"`
+	Name          string    `json:"name"`
+	Description   string    `json:"description"`
+	Location      string    `json:"location"`
+	CreatedAt     time.Time `json:"created_at"`
+	DailyPrice    float64   `json:"daily_price"`
+	OverallRating float64   `json:"overall_rating"`
+	FriendsRating float64   `json:"friends_rating"`
+	FriendCount   int       `json:"friend_count"`
 }
 
+// CROSS JOIN LATERAL get_hotel_rating(@user_id, h.id, 3, 0.7) AS gr(weighted_rating, friend_count)
 func (q *Queries) Hotels(ctx context.Context, userID int) ([]HotelsRow, error) {
 	rows, err := q.db.Query(ctx, hotels, userID)
 	if err != nil {

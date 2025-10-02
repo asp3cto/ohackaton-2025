@@ -24,6 +24,7 @@ type Querier interface {
 	GetUserRecommendations(ctx context.Context, arg GetUserRecommendationsParams) ([]GetUserRecommendationsRow, error)
 	GetUserRecommendationsByRating(ctx context.Context, arg GetUserRecommendationsByRatingParams) ([]GetUserRecommendationsByRatingRow, error)
 	HotelByID(ctx context.Context, arg HotelByIDParams) (HotelByIDRow, error)
+	//          CROSS JOIN LATERAL get_hotel_rating(@user_id, h.id, 3, 0.7) AS gr(weighted_rating, friend_count)
 	Hotels(ctx context.Context, userID int) ([]HotelsRow, error)
 	RandomHotelIDs(ctx context.Context) ([]int, error)
 	RatingExists(ctx context.Context, arg RatingExistsParams) (bool, error)
