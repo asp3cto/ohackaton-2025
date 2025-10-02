@@ -43,6 +43,7 @@ export default defineNuxtConfig({
     // Public keys (exposed to client-side)
     public: {
       apiBase: process.env.API_BASE || 'http://localhost',
+      vkAppId: process.env.VK_APP_ID || '54185562',
     },
   },
 

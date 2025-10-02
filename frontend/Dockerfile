@@ -18,9 +18,11 @@ COPY --from=deps /app/node_modules ./node_modules
 # Copy source code
 COPY . .
 
-# Set API_BASE for build time
+# Set build-time environment variables
 ARG API_BASE=http://localhost:8080
+ARG VK_APP_ID=54185562
 ENV API_BASE=${API_BASE}
+ENV VK_APP_ID=${VK_APP_ID}
 
 # Build the application
 RUN npm run build

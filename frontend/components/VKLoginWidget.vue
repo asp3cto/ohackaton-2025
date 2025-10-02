@@ -20,6 +20,7 @@ import * as VKID from '@vkid/sdk'
 
 const showModal = ref(false)
 const authStore = useAuthStore()
+const config = useRuntimeConfig()
 
 // Генерация PKCE параметров
 function generateCodeVerifier(): string {
@@ -61,7 +62,7 @@ const redirectToVKAuth = async () => {
 
     // Инициализация VK ID SDK
     VKID.Config.init({
-      app: 54185562, // ID вашего приложения
+      app: Number(config.public.vkAppId),
       redirectUrl: `${window.location.origin}`,
       state,
       codeChallenge,
@@ -72,7 +73,7 @@ const redirectToVKAuth = async () => {
     // Вызов метода авторизации
     const res = await VKID.Auth.login()
     // @ts-expect-error res is known type
-    await authStore.handleVKAuthCode(res.code, res.device_id, res.state, codeVerifier, '54185562', window.location.origin)
+    await authStore.handleVKAuthCode(res.code, res.device_id, res.state, codeVerifier, config.public.vkAppId, window.location.origin)
   }
   catch (error) {
     console.error('VK Auth initialization error:', error)
