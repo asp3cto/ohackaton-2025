@@ -69,63 +69,63 @@
               />
             </div>
 
-            <div class="mb-6">
-              <label class="block text-sm font-medium text-gray-700 mb-2">
-                Что понравилось? (необязательно)
-              </label>
-              <div class="flex flex-wrap gap-2 mb-2">
-                <span
-                  v-for="pro in pros"
-                  :key="pro"
-                  class="inline-flex items-center px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full"
-                >
-                  {{ pro }}
-                  <button
-                    type="button"
-                    class="ml-1 text-green-600 hover:text-green-800"
-                    @click="removePro(pro)"
-                  >
-                    ×
-                  </button>
-                </span>
-              </div>
-              <input
-                v-model="newPro"
-                type="text"
-                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder="Например: чистота, персонал, завтрак..."
-                @keyup.enter="addPro"
-              />
-            </div>
+<!--            <div class="mb-6">-->
+<!--              <label class="block text-sm font-medium text-gray-700 mb-2">-->
+<!--                Что понравилось? (необязательно)-->
+<!--              </label>-->
+<!--              <div class="flex flex-wrap gap-2 mb-2">-->
+<!--                <span-->
+<!--                  v-for="pro in pros"-->
+<!--                  :key="pro"-->
+<!--                  class="inline-flex items-center px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full"-->
+<!--                >-->
+<!--                  {{ pro }}-->
+<!--                  <button-->
+<!--                    type="button"-->
+<!--                    class="ml-1 text-green-600 hover:text-green-800"-->
+<!--                    @click="removePro(pro)"-->
+<!--                  >-->
+<!--                    ×-->
+<!--                  </button>-->
+<!--                </span>-->
+<!--              </div>-->
+<!--              <input-->
+<!--                v-model="newPro"-->
+<!--                type="text"-->
+<!--                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"-->
+<!--                placeholder="Например: чистота, персонал, завтрак..."-->
+<!--                @keyup.enter="addPro"-->
+<!--              />-->
+<!--            </div>-->
 
-            <div class="mb-6">
-              <label class="block text-sm font-medium text-gray-700 mb-2">
-                Что не понравилось? (необязательно)
-              </label>
-              <div class="flex flex-wrap gap-2 mb-2">
-                <span
-                  v-for="con in cons"
-                  :key="con"
-                  class="inline-flex items-center px-2 py-1 bg-red-100 text-red-800 text-xs rounded-full"
-                >
-                  {{ con }}
-                  <button
-                    type="button"
-                    class="ml-1 text-red-600 hover:text-red-800"
-                    @click="removeCon(con)"
-                  >
-                    ×
-                  </button>
-                </span>
-              </div>
-              <input
-                v-model="newCon"
-                type="text"
-                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder="Например: шум, Wi-Fi, парковка..."
-                @keyup.enter="addCon"
-              />
-            </div>
+<!--            <div class="mb-6">-->
+<!--              <label class="block text-sm font-medium text-gray-700 mb-2">-->
+<!--                Что не понравилось? (необязательно)-->
+<!--              </label>-->
+<!--              <div class="flex flex-wrap gap-2 mb-2">-->
+<!--                <span-->
+<!--                  v-for="con in cons"-->
+<!--                  :key="con"-->
+<!--                  class="inline-flex items-center px-2 py-1 bg-red-100 text-red-800 text-xs rounded-full"-->
+<!--                >-->
+<!--                  {{ con }}-->
+<!--                  <button-->
+<!--                    type="button"-->
+<!--                    class="ml-1 text-red-600 hover:text-red-800"-->
+<!--                    @click="removeCon(con)"-->
+<!--                  >-->
+<!--                    ×-->
+<!--                  </button>-->
+<!--                </span>-->
+<!--              </div>-->
+<!--              <input-->
+<!--                v-model="newCon"-->
+<!--                type="text"-->
+<!--                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"-->
+<!--                placeholder="Например: шум, Wi-Fi, парковка..."-->
+<!--                @keyup.enter="addCon"-->
+<!--              />-->
+<!--            </div>-->
 
             <div class="flex justify-end gap-3">
               <button
@@ -137,7 +137,12 @@
               </button>
               <button
                 type="submit"
-                class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"
+                :class="[
+                  'px-4 py-2 text-white rounded-lg transition-colors',
+                  !rating || !comment.trim() || isSubmitting
+                    ? 'bg-gray-400 cursor-not-allowed'
+                    : 'bg-blue-600 hover:bg-blue-700'
+                ]"
                 :disabled="!rating || !comment.trim() || isSubmitting"
               >
                 {{ isSubmitting ? 'Отправка...' : 'Опубликовать отзыв' }}

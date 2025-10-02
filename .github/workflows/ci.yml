@@ -27,9 +27,15 @@ jobs:
           skip-cache: true
           working-directory: ./backend
 
-      - name: Run docker build
+      - name: Build backend
         uses: docker/build-push-action@v4
         with:
           context: .
           file: ./backend/cmd/api/Dockerfile
+          push: false
+      - name: Build frontend
+        uses: docker/build-push-action@v4
+        with:
+          context: ./frontend
+          file: Dockerfile
           push: false

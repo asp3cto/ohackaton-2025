@@ -7,7 +7,6 @@ import (
 	"github.com/labstack/echo/v4/middleware"
 )
 
-// PrometheusMiddleware создает middleware для сбора HTTP метрик
 func PrometheusMiddleware() echo.MiddlewareFunc {
 	return middleware.RequestLoggerWithConfig(middleware.RequestLoggerConfig{
 		LogStatus:   true,
@@ -20,22 +19,21 @@ func PrometheusMiddleware() echo.MiddlewareFunc {
 			status := strconv.Itoa(v.Status)
 			method := v.Method
 			path := v.URI
-			
+
 			// Упрощаем path для группировки метрик
 			normalizedPath := normalizePath(path)
-			
+
 			// Увеличиваем счетчик запросов
 			HTTPRequestsTotal.WithLabelValues(method, normalizedPath, status).Inc()
-			
+
 			// Записываем время выполнения
 			HTTPRequestDuration.WithLabelValues(method, normalizedPath).Observe(v.Latency.Seconds())
-			
+
 			return nil
 		},
 	})
 }
 
-// normalizePath упрощает путь для группировки метрик
 func normalizePath(path string) string {
 	// Заменяем ID в пути на placeholder
 	if len(path) > 0 {

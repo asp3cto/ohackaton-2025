@@ -336,13 +336,16 @@ const closeReviewModal = () => {
 
 const handleReviewSubmit = async (reviewData: NewReviewData) => {
   try {
-    // Здесь будет отправка отзыва на сервер
-    console.log('Submitting review:', reviewData)
-    // Можно добавить уведомление об успешной отправке
-    // В реальном приложении здесь будет API-вызов
+    const hotelsApi = useHotelsApi()
+    await hotelsApi.createRating(reviewData)
+    // После успешной отправки перезагружаем список отелей
+    await loadHotels()
   }
-  catch (error) {
+  catch (error: any) {
     console.error('Error submitting review:', error)
+    if (error?.status === 409) {
+      alert('В настоящее время повторная публикация отзыва недоступна')
+    }
   }
 }
 

@@ -50,13 +50,18 @@
           </div>
         </div>
 
-        <div class="flex justify-center">
-          <NuxtLink
-            to="/hotels"
-            class="inline-block bg-blue-600 text-white px-8 py-4 rounded-lg hover:bg-blue-700 transition-colors font-semibold text-lg"
-          >
-            Найти отель
-          </NuxtLink>
+<!--        <div class="flex justify-center">-->
+<!--          <NuxtLink-->
+<!--            to="/hotels"-->
+<!--            class="inline-block bg-blue-600 text-white px-8 py-4 rounded-lg hover:bg-blue-700 transition-colors font-semibold text-lg"-->
+<!--          >-->
+<!--            Найти отель-->
+<!--          </NuxtLink>-->
+<!--        </div>-->
+        <div class="flex justify-center items-center space-x-2">
+          <VKLoginWidget
+              :show-alternative-login="true"
+          />
         </div>
       </div>
     </div>

@@ -10,12 +10,14 @@
         <!-- Навигация -->
         <nav class="hidden md:flex items-center space-x-6">
           <NuxtLink
+            v-if="authStore.isLoggedIn && isAdmin"
             to="/hotels"
             class="text-gray-700 hover:text-blue-600 font-medium transition-colors"
           >
             Отели
           </NuxtLink>
           <NuxtLink
+            v-if="authStore.isLoggedIn"
             to="/about"
             class="text-gray-700 hover:text-blue-600 font-medium transition-colors"
           >
@@ -81,11 +83,11 @@
             </button>
           </div>
 
-          <div v-else class="flex items-center space-x-2">
-            <VKLoginWidget
-              :show-alternative-login="true"
-            />
-          </div>
+<!--          <div v-else class="flex items-center space-x-2">-->
+<!--            <VKLoginWidget-->
+<!--              :show-alternative-login="true"-->
+<!--            />-->
+<!--          </div>-->
         </div>
       </div>
     </div>
@@ -95,10 +97,8 @@
 <script setup lang="ts">
 const authStore = useAuthStore()
 
-// Временно хардкодим isAdmin = true, потом заменим на настоящую роль пользователя
 const isAdmin = computed(() => {
-  // TODO: заменить на реальную проверку роли пользователя когда функционал будет готов
-  return true
+  return authStore.user?.isAdmin ?? false
 })
 
 onMounted(() => {

@@ -135,20 +135,22 @@ func (s *Server) HotelRatingsSummary(c echo.Context) error {
 		return echo.ErrInternalServerError
 	}
 
-	friendsRatings := make([]summarize.RatingInfo, len(ratings))
-	for i := range ratings {
-		friendsRatings[i] = summarize.RatingInfo{
-			FriendName: ratings[i].FirstName + " " + ratings[i].LastName,
-			Rating:     ratings[i].Rating,
-			Comment:    ratings[i].ReviewText,
-		}
-	}
-
-	if len(friendsRatings) < minFriendsForSummary {
+	if len(ratings) < minFriendsForSummary {
 		return c.JSON(http.StatusNoContent, nil)
 	}
 
-	summary, err := s.sum.Summarize(context.Background(), friendsRatings)
+	// Extract friend IDs and prepare rating info
+	friendIDs := make([]int, len(ratings))
+	friendsRatings := make([]summarize.RatingInfo, len(ratings))
+	for i := range ratings {
+		friendIDs[i] = ratings[i].UserID
+		friendsRatings[i] = summarize.RatingInfo{
+			Rating:  ratings[i].Rating,
+			Comment: ratings[i].ReviewText,
+		}
+	}
+
+	summary, err := s.sum.SummarizeWithCache(context.Background(), id, friendIDs, friendsRatings)
 	if err != nil {
 		c.Logger().Error("summarizing ratings", slog.Any("error", err))
 		return echo.ErrInternalServerError

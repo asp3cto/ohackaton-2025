@@ -50,14 +50,6 @@
             />
           </div>
         </div>
-
-        <!-- Кнопка "Я тут был" -->
-        <button
-          class="absolute bottom-4 right-4 bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-medium shadow-lg transition-colors duration-200"
-          @click="openReviewModal"
-        >
-          ✋ Я тут был
-        </button>
       </div>
 
       <!-- Основная информация об отеле -->
@@ -254,11 +246,14 @@ const closeReviewModal = () => {
 const handleReviewSubmit = async (reviewData: NewReviewData) => {
   try {
     await hotelsApi.createRating(reviewData)
-    // После успешной отправки обновляем список отзывов
-    await loadReviews()
+    // После успешной отправки обновляем данные отеля и список отзывов
+    await Promise.all([loadHotel(), loadReviews()])
   }
-  catch (error) {
+  catch (error: any) {
     console.error('Error submitting review:', error)
+    if (error?.status === 409) {
+      alert('В настоящее время повторная публикация отзыва недоступна')
+    }
   }
 }
 

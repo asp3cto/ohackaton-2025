@@ -5,7 +5,6 @@ import (
 	"github.com/prometheus/client_golang/prometheus/promauto"
 )
 
-// HTTP метрики
 var (
 	HTTPRequestsTotal = promauto.NewCounterVec(
 		prometheus.CounterOpts{
@@ -25,7 +24,6 @@ var (
 	)
 )
 
-// БД метрики
 var (
 	DBConnectionsActive = promauto.NewGauge(
 		prometheus.GaugeOpts{
@@ -59,7 +57,6 @@ var (
 	)
 )
 
-// Прикладные метрики
 var (
 	HotelsTotal = promauto.NewGauge(
 		prometheus.GaugeOpts{

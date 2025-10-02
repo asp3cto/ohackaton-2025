@@ -70,7 +70,7 @@ sqlc:
 	@echo "$(GREEN)Генерация кода с помощью sqlc...$(NC)"
 	sqlc generate
 
-# Для локальной разработки
+# Для локальной разработкe
 initdb:
 	psql -U postgres -c "DROP DATABASE IF EXISTS hotel_recommendations"
 	psql -U postgres -c "CREATE DATABASE hotel_recommendations"
