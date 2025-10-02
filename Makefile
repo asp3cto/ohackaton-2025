@@ -70,6 +70,9 @@ sqlc:
 	@echo "$(GREEN)Генерация кода с помощью sqlc...$(NC)"
 	sqlc generate
 
+keygen:
+	openssl rand -hex 32
+
 # Для локальной разработкe
 initdb:
 	psql -U postgres -c "DROP DATABASE IF EXISTS hotel_recommendations"

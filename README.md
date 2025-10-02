@@ -15,6 +15,9 @@
 git clone https://github.com/ostrovok-hackathon-2025/gofer-kupil-goban
 cd gofer-kupil-goban
 cp .env.example .env
+# заполнение переменных окружения
+# для генерации ключа шифрования токенов ВК:
+make keygen
 make build && make up
 # открыть http://localhost/
 ```
@@ -52,6 +55,7 @@ make build && make up
 - `OPENAI_API_KEY` - API ключ OpenAI
 - `OPENAI_MODEL` - Модель OpenAI (пример: `gpt-4o-mini`)
 - `DEMO_MODE` - Режим демонстрации (по умолчанию `false`)
+- `VK_APP_ID` - id приложения в VK ID для авторизации (наше приложение - 54185562)
 
 ## Сидирование
 
@@ -68,6 +72,8 @@ DEMO_MODE=true
 При `DEMO_MODE=true` первые 10 друзей пользователя из ВКонтакте автоматически оставляют случайные отзывы при первом
 входе.
 
+При старте контейнеров выполняются стандартные миграции и загружаются фикстуры.
+
 ## Маршруты/доступ
 
 - `/` - UI (фронтенд приложения)
@@ -81,3 +87,25 @@ DEMO_MODE=true
 - Swagger UI: http://localhost:8082/
 - Adminer: http://localhost:8081/
 - Prometheus: http://localhost:9090/
+
+## Метрики
+- HTTP Requests Total - графики запросов на разные ручки апи
+- HTTP Request Duration - графики длительности запросов на разные ручки апи
+- Database Connections - кол-во соединений
+- Go Goroutines - кол-во горутин (нахуя?)
+- Memory Usage - использование памяти
+- Service Status - поднят ли сервис
+- Hotels Count - общее кол-во отелей в системе
+- Users Count - кол-во пользователей в системе
+- Ratings Count - кол-во оставленных отзывов
+- Hotel Views - просмотры отелей (график)
+- Rating Creations - рейтинги и их оценки
+- Authentication Attempts - входы пользователей
+- Database Queries - кол-во запросов к БД по методам
+
+- Hotels Count - общее кол-во отелей в системе
+- Users Count - кол-во пользователей в системе
+- Ratings Count - кол-во оставленных отзывов
+- Hotel Views - просмотры отелей (график)
+- Rating Creations - рейтинги и их оценки
+- Authentication Attempts - входы пользователей
